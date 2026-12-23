@@ -25,7 +25,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   onUpdateQuantity,
   onRemoveItem,
 }) => {
-  const { t, language, dir, formatPrice } = useI18n();
+  const { t, language, dir, formatPrice, getVariantLabel } = useI18n();
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const ArrowIcon = dir === "rtl" ? ArrowLeft : ArrowRight;
 
@@ -121,7 +121,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                       </Link>
                       {(item.selectedColor || item.selectedSize) && (
                         <p className="text-[12px] text-muted mt-0.5">
-                          {[item.selectedColor, item.selectedSize]
+                          {[
+                            item.selectedColor
+                              ? getVariantLabel(item.selectedColor)
+                              : "",
+                            item.selectedSize,
+                          ]
                             .filter(Boolean)
                             .join(" · ")}
                         </p>
@@ -179,7 +184,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                             )
                           }
                           aria-label={`${t.removeItem}: ${title}`}
-                          className="min-w-[44px] min-h-[44px] rounded-[10px] text-muted hover:text-sale hover:bg-danger-bg flex items-center justify-center transition-colors cursor-pointer"
+                          className="min-w-[44px] min-h-[44px] rounded-[10px] text-muted hover:text-brand-text hover:bg-brand-50 flex items-center justify-center transition-colors cursor-pointer"
                         >
                           <Trash2 className="w-[18px] h-[18px]" strokeWidth={1.7} aria-hidden="true" />
                         </button>

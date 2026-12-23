@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useI18n } from "../utils/i18n";
 import { CATEGORIES } from "../data/products";
-import { STORE_CONTACT } from "../config/store";
+import { storeConfig } from "../config/store";
 import { Product } from "../types/store";
 import { SafeImage } from "./SafeImage";
 import { AlQaedLogo } from "./AlQaedLogo";
@@ -16,6 +16,7 @@ import {
   Flame,
   LayoutGrid,
   MessageCircle,
+  Phone,
   Mail,
 } from "lucide-react";
 
@@ -31,6 +32,7 @@ interface HeaderProps {
   searchCategory: string;
   onSearchCategoryChange: (catSlug: string) => void;
   products: Product[];
+  hasDeals: boolean;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -45,6 +47,7 @@ export const Header: React.FC<HeaderProps> = ({
   searchCategory,
   onSearchCategoryChange,
   products,
+  hasDeals,
 }) => {
   const { t, language, toggleLanguage, formatPrice } = useI18n();
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -107,6 +110,10 @@ export const Header: React.FC<HeaderProps> = ({
     language === "ar" ? cat.labelAr : cat.labelEn;
 
   const isDark = theme === "dark";
+  const hasPhone =
+    Boolean(storeConfig.payments.whatsappNumber) &&
+    Boolean(storeConfig.contact.whatsappHref) &&
+    Boolean(storeConfig.contact.telHref);
 
   return (
     <>
@@ -126,31 +133,33 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           <div className="flex items-center gap-3 shrink-0">
-            <Link
-              to="/#deals-section"
-              className="whitespace-nowrap underline-offset-4 hover:underline"
-            >
-              {t.utilityDeals}
-            </Link>
-            {STORE_CONTACT.hasAnyContact && (
-              <>
-                <span className="opacity-60" aria-hidden="true">
-                  ·
+            {hasDeals && (
+              <Link
+                to="/#deals-section"
+                className="whitespace-nowrap underline-offset-4 hover:underline"
+              >
+                {t.utilityDeals}
+              </Link>
+            )}
+            {hasPhone && storeConfig.contact.telHref && (
+              <a
+                href={storeConfig.contact.telHref}
+                className="inline-flex items-center gap-1 whitespace-nowrap underline-offset-4 hover:underline"
+              >
+                <Phone className="w-3.5 h-3.5 shrink-0" strokeWidth={1.8} aria-hidden="true" />
+                <span dir="ltr" className="tabular-nums">
+                  {storeConfig.contact.phoneDisplay}
                 </span>
-                <a
-                  href={STORE_CONTACT.whatsappHref || STORE_CONTACT.mailtoHref || "#contact-section"}
-                  target={STORE_CONTACT.whatsappHref ? "_blank" : undefined}
-                  rel={STORE_CONTACT.whatsappHref ? "noopener noreferrer" : undefined}
-                  className="inline-flex items-center gap-1 whitespace-nowrap underline-offset-4 hover:underline"
-                >
-                  {STORE_CONTACT.whatsappHref ? (
-                    <MessageCircle className="w-3.5 h-3.5" strokeWidth={1.7} aria-hidden="true" />
-                  ) : (
-                    <Mail className="w-3.5 h-3.5" strokeWidth={1.7} aria-hidden="true" />
-                  )}
-                  <span>{t.contact}</span>
-                </a>
-              </>
+              </a>
+            )}
+            {!hasPhone && storeConfig.contact.hasEmail && storeConfig.contact.mailtoHref && (
+              <a
+                href={storeConfig.contact.mailtoHref}
+                className="inline-flex items-center gap-1 whitespace-nowrap underline-offset-4 hover:underline"
+              >
+                <Mail className="w-3.5 h-3.5 shrink-0" strokeWidth={1.7} aria-hidden="true" />
+                <span>{t.contact}</span>
+              </a>
             )}
           </div>
         </div>
@@ -180,6 +189,20 @@ export const Header: React.FC<HeaderProps> = ({
 
             {/* Action Icons */}
             <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 order-2 min-[900px]:order-3">
+              {/* WhatsApp Contact Icon (only when configured, >= 44x44) */}
+              {hasPhone && storeConfig.contact.whatsappHref && (
+                <a
+                  href={storeConfig.contact.whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={t.whatsappLabel}
+                  title={t.whatsappLabel}
+                  className="min-w-[44px] min-h-[44px] rounded-[11px] border border-line bg-surface-2 text-ink hover:border-brand hover:text-brand-text flex items-center justify-center transition-colors"
+                >
+                  <MessageCircle className="w-5 h-5" strokeWidth={1.7} aria-hidden="true" />
+                </a>
+              )}
+
               {/* Theme Toggle */}
               <button
                 type="button"
@@ -243,7 +266,7 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           </div>
 
-          {/* Central Search Bar (Row 2 on <900px, middle flex-1 on >=900px) */}
+          {/* Central Search Bar */}
           <div className="relative flex-1 min-w-0 order-3 min-[900px]:order-2" ref={searchWrapRef}>
             <form
               onSubmit={handleSearchSubmit}
@@ -344,10 +367,7 @@ export const Header: React.FC<HeaderProps> = ({
       </header>
 
       {/* 3. Category Bar (52px, horizontally scrollable on mobile) */}
-      <nav
-        aria-label={t.allCategories}
-        className="bg-surface border-b border-line"
-      >
+      <nav aria-label={t.allCategories} className="bg-surface border-b border-line">
         <div className="store-container h-[52px] flex items-center gap-2 overflow-x-auto no-scrollbar">
           <Link
             to="/"
@@ -381,15 +401,18 @@ export const Header: React.FC<HeaderProps> = ({
             );
           })}
 
-          <span className="h-5 w-px bg-line shrink-0 ms-auto" aria-hidden="true" />
-
-          <Link
-            to="/#deals-section"
-            className="min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-[9px] text-[13.5px] font-bold text-sale hover:bg-surface-2 whitespace-nowrap shrink-0 transition-colors"
-          >
-            <Flame className="w-[18px] h-[18px]" strokeWidth={1.8} aria-hidden="true" />
-            <span>{t.todayDeals}</span>
-          </Link>
+          {hasDeals && (
+            <>
+              <span className="h-5 w-px bg-line shrink-0 ms-auto" aria-hidden="true" />
+              <Link
+                to="/#deals-section"
+                className="min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-[9px] text-[13.5px] font-bold text-sale hover:bg-surface-2 whitespace-nowrap shrink-0 transition-colors"
+              >
+                <Flame className="w-[18px] h-[18px]" strokeWidth={1.8} aria-hidden="true" />
+                <span>{t.todayDeals}</span>
+              </Link>
+            </>
+          )}
         </div>
       </nav>
     </>

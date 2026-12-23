@@ -2,12 +2,20 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Phone, MessageCircle, Mail, Banknote } from "lucide-react";
 import { CATEGORIES } from "../data/products";
-import { STORE_CONTACT } from "../config/store";
+import { storeConfig } from "../config/store";
 import { useI18n } from "../utils/i18n";
 import { AlQaedLogo } from "./AlQaedLogo";
 
-export const Footer: React.FC = () => {
+interface FooterProps {
+  hasDeals?: boolean;
+}
+
+export const Footer: React.FC<FooterProps> = ({ hasDeals = false }) => {
   const { t, language } = useI18n();
+  const hasPhone =
+    Boolean(storeConfig.payments.whatsappNumber) &&
+    Boolean(storeConfig.contact.whatsappHref) &&
+    Boolean(storeConfig.contact.telHref);
 
   return (
     <footer className="mt-11 bg-surface border-t border-line">
@@ -58,14 +66,16 @@ export const Footer: React.FC = () => {
                 {t.home}
               </Link>
             </li>
-            <li>
-              <Link
-                to="/#deals-section"
-                className="inline-flex items-center min-h-[36px] text-muted hover:text-brand-text transition-colors"
-              >
-                {t.todayDeals}
-              </Link>
-            </li>
+            {hasDeals && (
+              <li>
+                <Link
+                  to="/#deals-section"
+                  className="inline-flex items-center min-h-[36px] text-muted hover:text-brand-text transition-colors"
+                >
+                  {t.todayDeals}
+                </Link>
+              </li>
+            )}
             <li>
               <Link
                 to="/cart"
@@ -89,36 +99,36 @@ export const Footer: React.FC = () => {
         <div className="space-y-3">
           <h2 className="text-[15px] font-extrabold text-ink">{t.footerContact}</h2>
           <div className="space-y-2 text-[13.5px]">
-            {STORE_CONTACT.hasPhone && STORE_CONTACT.telHref && STORE_CONTACT.whatsappHref && (
+            {hasPhone && storeConfig.contact.whatsappHref && storeConfig.contact.telHref && (
               <>
                 <a
-                  href={STORE_CONTACT.telHref}
-                  className="flex items-center gap-2 min-h-[36px] text-muted hover:text-brand-text transition-colors"
-                >
-                  <Phone className="w-4 h-4 text-brand-text shrink-0" strokeWidth={1.7} aria-hidden="true" />
-                  <span dir="ltr" className="tabular-nums">
-                    {STORE_CONTACT.phoneDisplay}
-                  </span>
-                </a>
-                <a
-                  href={STORE_CONTACT.whatsappHref}
+                  href={storeConfig.contact.whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 min-h-[36px] text-muted hover:text-brand-text transition-colors"
                 >
-                  <MessageCircle className="w-4 h-4 text-ok shrink-0" strokeWidth={1.7} aria-hidden="true" />
+                  <MessageCircle className="w-4 h-4 text-brand-text shrink-0" strokeWidth={1.7} aria-hidden="true" />
                   <span>{t.whatsappLabel}</span>
+                </a>
+                <a
+                  href={storeConfig.contact.telHref}
+                  className="flex items-center gap-2 min-h-[36px] text-muted hover:text-brand-text transition-colors"
+                >
+                  <Phone className="w-4 h-4 text-brand-text shrink-0" strokeWidth={1.7} aria-hidden="true" />
+                  <span dir="ltr" className="tabular-nums">
+                    {storeConfig.contact.phoneDisplay}
+                  </span>
                 </a>
               </>
             )}
 
-            {STORE_CONTACT.hasEmail && STORE_CONTACT.mailtoHref && (
+            {storeConfig.contact.hasEmail && storeConfig.contact.mailtoHref && (
               <a
-                href={STORE_CONTACT.mailtoHref}
+                href={storeConfig.contact.mailtoHref}
                 className="flex items-center gap-2 min-h-[36px] text-muted hover:text-brand-text transition-colors"
               >
                 <Mail className="w-4 h-4 text-brand-text shrink-0" strokeWidth={1.7} aria-hidden="true" />
-                <span dir="ltr">{STORE_CONTACT.email}</span>
+                <span dir="ltr">{storeConfig.contact.email}</span>
               </a>
             )}
 

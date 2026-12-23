@@ -6,7 +6,8 @@ import { useI18n } from "../utils/i18n";
 import { setPageSeo } from "../utils/seo";
 import { SafeImage } from "../components/SafeImage";
 import { ProductCard } from "../components/ProductCard";
-import { ArrowRight, ArrowLeft, Check, ShoppingCart, Heart, Star } from "lucide-react";
+import { NotFoundPage } from "./NotFoundPage";
+import { Check, ShoppingCart, Heart } from "lucide-react";
 
 interface ProductPageProps {
   onAddToCart: (p: Product, quantity: number, color?: string, size?: string) => void;
@@ -22,9 +23,8 @@ export const ProductPage: React.FC<ProductPageProps> = ({
   onToggleWishlist,
 }) => {
   const { slug } = useParams<{ slug: string }>();
-  const { t, language, dir, formatAmount } = useI18n();
+  const { t, language, formatAmount, getVariantLabel } = useI18n();
   const product = slug ? getProductBySlug(slug) : undefined;
-  const BackIcon = dir === "rtl" ? ArrowRight : ArrowLeft;
 
   const [selectedColor, setSelectedColor] = useState(product?.colors?.[0] || "");
   const [selectedSize, setSelectedSize] = useState(product?.sizes?.[0] || "");
@@ -47,32 +47,16 @@ export const ProductPage: React.FC<ProductPageProps> = ({
       });
     } else {
       setPageSeo({
-        title: `${t.productNotFoundTitle} | ${t.appName}`,
-        description: t.productNotFoundSub,
-        path: slug ? `/product/${slug}` : "/product",
+        title: `${t.notFoundTitle} (404) | ${t.appName}`,
+        description: t.notFoundSub,
+        path: slug ? `/product/${slug}` : "/404",
         noindex: true,
       });
     }
   }, [product, slug, language, t]);
 
   if (!product) {
-    return (
-      <section className="store-container py-16 text-center space-y-5 max-w-lg mx-auto">
-        <h1 className="text-[28px] font-extrabold text-ink">
-          {t.productNotFoundTitle}
-        </h1>
-        <p className="text-[14.5px] text-muted leading-relaxed">
-          {t.productNotFoundSub}
-        </p>
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 min-h-[46px] px-6 rounded-[11px] bg-brand hover:bg-brand-600 text-on-brand text-[14px] font-bold transition-colors"
-        >
-          <BackIcon className="w-[18px] h-[18px]" strokeWidth={1.8} aria-hidden="true" />
-          <span>{t.goHome}</span>
-        </Link>
-      </section>
-    );
+    return <NotFoundPage />;
   }
 
   const title = language === "ar" ? product.nameAr : product.nameEn;
@@ -147,30 +131,6 @@ export const ProductPage: React.FC<ProductPageProps> = ({
               {title}
             </h1>
 
-            {/* Rating (review count shown only when > 0) */}
-            <div className="flex items-center gap-1.5 text-[13.5px]">
-              <div className="flex items-center gap-0.5" aria-hidden="true">
-                {[1, 2, 3, 4, 5].map((n) => (
-                  <Star
-                    key={n}
-                    className={`w-4 h-4 ${
-                      n <= Math.round(product.rating)
-                        ? "fill-star text-star"
-                        : "text-line-strong"
-                    }`}
-                  />
-                ))}
-              </div>
-              <span className="font-bold text-ink tabular-nums">
-                {product.rating.toFixed(1)}
-              </span>
-              {product.reviewsCount > 0 && (
-                <span className="text-muted tabular-nums">
-                  ({product.reviewsCount})
-                </span>
-              )}
-            </div>
-
             <div className="flex items-baseline gap-3 flex-wrap pt-1">
               <span className="text-[30px] font-extrabold text-ink tabular-nums leading-none">
                 {formatAmount(product.price)}{" "}
@@ -193,7 +153,10 @@ export const ProductPage: React.FC<ProductPageProps> = ({
           {product.colors && product.colors.length > 0 && (
             <div className="space-y-2">
               <p className="text-[13.5px] font-bold text-ink">
-                {t.color}: <span className="text-brand-text">{selectedColor}</span>
+                {t.color}:{" "}
+                <span className="text-brand-text">
+                  {getVariantLabel(selectedColor)}
+                </span>
               </p>
               <div className="flex flex-wrap gap-2">
                 {product.colors.map((color) => (
@@ -208,7 +171,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({
                         : "bg-surface-2 border-line-strong text-ink hover:border-brand"
                     }`}
                   >
-                    {color}
+                    {getVariantLabel(color)}
                   </button>
                 ))}
               </div>
@@ -269,7 +232,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({
                 onClick={handleAdd}
                 className={`flex-1 min-w-[200px] min-h-[46px] px-6 rounded-[11px] text-[14.5px] font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer ${
                   added
-                    ? "bg-ok text-on-ok"
+                    ? "bg-brand-50 text-brand-text border border-brand"
                     : "bg-brand hover:bg-brand-600 text-on-brand"
                 }`}
               >
@@ -291,11 +254,11 @@ export const ProductPage: React.FC<ProductPageProps> = ({
                 onClick={() => onToggleWishlist(product)}
                 aria-label={isWishlisted ? t.removeWishlist : t.addWishlist}
                 aria-pressed={isWishlisted}
-                className="min-w-[46px] min-h-[46px] rounded-[11px] border border-line-strong bg-surface-2 hover:border-sale flex items-center justify-center cursor-pointer transition-colors"
+                className="min-w-[46px] min-h-[46px] rounded-[11px] border border-line-strong bg-surface-2 hover:border-brand flex items-center justify-center cursor-pointer transition-colors"
               >
                 <Heart
                   className={`w-5 h-5 ${
-                    isWishlisted ? "fill-sale text-sale" : "text-ink"
+                    isWishlisted ? "fill-brand text-brand-text" : "text-ink"
                   }`}
                   strokeWidth={1.7}
                   aria-hidden="true"
@@ -303,7 +266,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({
               </button>
             </div>
           ) : (
-            <div className="min-h-[46px] px-4 rounded-[11px] bg-danger-bg text-danger text-[14px] font-bold flex items-center justify-center">
+            <div className="min-h-[46px] px-4 rounded-[11px] bg-surface-2 border border-line text-muted text-[14px] font-bold flex items-center justify-center">
               {t.outOfStock}
             </div>
           )}

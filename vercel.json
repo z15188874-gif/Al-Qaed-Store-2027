@@ -10,10 +10,6 @@
       "destination": "/category/:slug/index.html"
     },
     {
-      "source": "/product/:slug(alqaed-phone-15-pro-max-edition|orion-stealth-pro-laptop|stealth-anc-wireless-headphones|royal-chronograph-gold-watch|royale-leather-handbag|gold-aviator-polarized-sunglasses|aura-insulated-thermal-flask|gold-embroidered-elite-hoodie|gilded-leather-bomber-jacket)",
-      "destination": "/product/:slug/index.html"
-    },
-    {
       "source": "/cart",
       "destination": "/cart/index.html"
     },

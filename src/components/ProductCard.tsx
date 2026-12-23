@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Product } from "../types/store";
 import { useI18n } from "../utils/i18n";
 import { SafeImage } from "./SafeImage";
-import { ShoppingCart, Check, Heart, Star } from "lucide-react";
+import { ShoppingCart, Check, Heart } from "lucide-react";
 
 interface ProductCardProps {
   product: Product;
@@ -71,7 +71,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           />
         </Link>
 
-        {/* Discount Badge — top-start */}
+        {/* Discount Badge — top-start (red reserved exclusively for discounts) */}
         {discountPercent > 0 && (
           <span className="absolute top-2.5 start-2.5 px-2 py-1 rounded-[7px] bg-sale text-on-sale text-[11.5px] font-bold leading-none tabular-nums pointer-events-none">
             {language === "ar"
@@ -99,10 +99,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           aria-pressed={isWishlisted}
           className="absolute top-1 end-1 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full cursor-pointer"
         >
-          <span className="w-[34px] h-[34px] rounded-full bg-white text-[#0F172A] border border-[#E3E7EE] flex items-center justify-center card-shadow transition-colors hover:border-[#C81E1E]">
+          <span className="w-[34px] h-[34px] rounded-full bg-white text-[#0F172A] border border-[#E3E7EE] flex items-center justify-center card-shadow transition-colors hover:border-[#0B4DA2]">
             <Heart
               className={`w-[18px] h-[18px] ${
-                isWishlisted ? "fill-[#C81E1E] text-[#C81E1E]" : ""
+                isWishlisted ? "fill-[#0B4DA2] text-[#0B4DA2]" : ""
               }`}
               strokeWidth={1.7}
               aria-hidden="true"
@@ -135,31 +135,6 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               {title}
             </Link>
           </h3>
-
-          {/* Rating Row — render review count ONLY when > 0 */}
-          <div className="flex items-center gap-1.5 text-[12px]">
-            <div className="flex items-center gap-0.5" aria-hidden="true">
-              {[1, 2, 3, 4, 5].map((n) => (
-                <Star
-                  key={n}
-                  className={`w-3.5 h-3.5 ${
-                    n <= Math.round(product.rating)
-                      ? "fill-star text-star"
-                      : "text-line-strong"
-                  }`}
-                  strokeWidth={1.6}
-                />
-              ))}
-            </div>
-            <span className="font-bold text-ink tabular-nums">
-              {product.rating.toFixed(1)}
-            </span>
-            {product.reviewsCount > 0 && (
-              <span className="text-muted tabular-nums">
-                ({product.reviewsCount})
-              </span>
-            )}
-          </div>
         </div>
 
         <div className="mt-auto space-y-2.5 pt-1">
@@ -180,7 +155,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
           {/* Full-width Always-Visible Add to Cart Button */}
           {outOfStock ? (
-            <div className="w-full min-h-[44px] rounded-[11px] bg-danger-bg text-danger text-[13.5px] font-bold flex items-center justify-center">
+            <div className="w-full min-h-[44px] rounded-[11px] bg-surface-2 border border-line text-muted text-[13.5px] font-bold flex items-center justify-center">
               {t.outOfStock}
             </div>
           ) : (
@@ -189,7 +164,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               onClick={handleAdd}
               className={`w-full min-h-[44px] px-3 rounded-[11px] text-[13.5px] font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer ${
                 isAdded
-                  ? "bg-ok text-on-ok"
+                  ? "bg-brand-50 text-brand-text border border-brand"
                   : "bg-brand hover:bg-brand-600 text-on-brand"
               }`}
             >

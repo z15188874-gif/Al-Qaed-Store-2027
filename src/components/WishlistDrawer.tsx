@@ -53,7 +53,7 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
       <aside className="absolute inset-y-0 end-0 max-w-md w-full bg-surface border-s border-line card-shadow flex flex-col">
         <div className="px-5 py-3.5 border-b border-line flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Heart className="w-5 h-5 text-sale" strokeWidth={1.7} aria-hidden="true" />
+            <Heart className="w-5 h-5 text-brand-text" strokeWidth={1.7} aria-hidden="true" />
             <h2 className="text-[17px] font-extrabold text-ink">{t.wishlistTitle}</h2>
             <span className="text-[12px] bg-brand-50 text-brand-text px-2 py-0.5 rounded-full font-bold tabular-nums">
               {items.length}
@@ -123,7 +123,7 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
                           type="button"
                           onClick={() => onRemove(product.id)}
                           aria-label={`${t.removeWishlist}: ${title}`}
-                          className="min-w-[44px] min-h-[44px] rounded-[10px] border border-line bg-surface text-muted hover:text-sale hover:border-sale inline-flex items-center justify-center cursor-pointer transition-colors"
+                          className="min-w-[44px] min-h-[44px] rounded-[10px] border border-line bg-surface text-muted hover:text-brand-text hover:border-brand inline-flex items-center justify-center cursor-pointer transition-colors"
                         >
                           <Trash2 className="w-4 h-4" strokeWidth={1.7} aria-hidden="true" />
                         </button>

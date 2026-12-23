@@ -24,9 +24,6 @@
 
   --color-sale: var(--sale);
   --color-on-sale: var(--on-sale);
-  --color-star: var(--star);
-  --color-ok: var(--ok);
-  --color-on-ok: var(--on-ok);
   --color-danger: var(--danger);
   --color-danger-bg: var(--danger-bg);
 }
@@ -52,9 +49,6 @@ html.theme-light {
 
   --sale: #C81E1E;
   --on-sale: #FFFFFF;
-  --star: #F5A524;
-  --ok: #0F7B4F;
-  --on-ok: #FFFFFF;
 
   --danger: #B91C1C;
   --danger-bg: #FEF2F2;
@@ -83,9 +77,6 @@ html.theme-dark {
 
   --sale: #FF6B6B;
   --on-sale: #1E0707;
-  --star: #F5A524;
-  --ok: #22C58B;
-  --on-ok: #062118;
 
   --danger: #FCA5A5;
   --danger-bg: #2A1215;

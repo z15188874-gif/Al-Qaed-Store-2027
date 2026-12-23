@@ -1,11 +1,3 @@
-export interface Review {
-  id: string;
-  user: string;
-  rating: number;
-  comment: string;
-  date: string;
-}
-
 export type CategorySlug = "electronics" | "fashion" | "accessories" | "general";
 
 export type CategoryType = "Electronics" | "Fashion" | "Accessories" | "General";
@@ -18,6 +10,35 @@ export interface CategoryInfo {
   descriptionAr: string;
   descriptionEn: string;
 }
+
+export type GovernorateId =
+  | "cairo"
+  | "giza"
+  | "alexandria"
+  | "qalyubia"
+  | "sharqia"
+  | "dakahlia"
+  | "gharbia"
+  | "menoufia"
+  | "beheira"
+  | "kafr-el-sheikh"
+  | "damietta"
+  | "port-said"
+  | "ismailia"
+  | "suez"
+  | "faiyum"
+  | "beni-suef"
+  | "minya"
+  | "assiut"
+  | "sohag"
+  | "qena"
+  | "luxor"
+  | "aswan"
+  | "red-sea"
+  | "new-valley"
+  | "matrouh"
+  | "north-sinai"
+  | "south-sinai";
 
 export type ProductStatus = "available" | "out_of_stock" | "hidden";
 
@@ -36,9 +57,6 @@ export interface Product {
   categorySlug: CategorySlug;
   image: string;
   images: string[];
-  rating: number;
-  reviewsCount: number;
-  reviews: Review[];
   sizes?: string[];
   colors?: string[];
   specsEn: string[];

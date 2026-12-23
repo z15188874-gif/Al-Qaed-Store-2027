@@ -22,7 +22,7 @@ export const CartPage: React.FC<CartPageProps> = ({
   onUpdateQuantity,
   onRemoveItem,
 }) => {
-  const { t, language, dir, formatPrice } = useI18n();
+  const { t, language, dir, formatPrice, getVariantLabel } = useI18n();
   const ArrowIcon = dir === "rtl" ? ArrowLeft : ArrowRight;
 
   useEffect(() => {
@@ -96,7 +96,9 @@ export const CartPage: React.FC<CartPageProps> = ({
                       {(item.selectedColor || item.selectedSize) && (
                         <p className="text-[12.5px] text-muted">
                           {[
-                            item.selectedColor ? `${t.color}: ${item.selectedColor}` : "",
+                            item.selectedColor
+                              ? `${t.color}: ${getVariantLabel(item.selectedColor)}`
+                              : "",
                             item.selectedSize ? `${t.size}: ${item.selectedSize}` : "",
                           ]
                             .filter(Boolean)
@@ -156,7 +158,7 @@ export const CartPage: React.FC<CartPageProps> = ({
                             )
                           }
                           aria-label={`${t.removeItem}: ${title}`}
-                          className="min-w-[44px] min-h-[44px] rounded-[11px] text-muted hover:text-sale hover:bg-danger-bg flex items-center justify-center transition-colors cursor-pointer"
+                          className="min-w-[44px] min-h-[44px] rounded-[11px] text-muted hover:text-brand-text hover:bg-brand-50 flex items-center justify-center transition-colors cursor-pointer"
                         >
                           <Trash2 className="w-[18px] h-[18px]" strokeWidth={1.7} aria-hidden="true" />
                         </button>

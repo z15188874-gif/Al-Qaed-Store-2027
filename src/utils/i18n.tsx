@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import { GovernorateId } from "../types/store";
 
 export type Language = "ar" | "en";
 
@@ -48,7 +49,6 @@ export interface Translations {
   sortDefault: string;
   priceLowHigh: string;
   priceHighLow: string;
-  ratingHighLow: string;
   priceFilter: string;
   priceRange: string;
   addToCart: string;
@@ -70,6 +70,7 @@ export interface Translations {
   wishlistEmpty: string;
   noSearchResultsTitle: string;
   noSearchResultsSub: string;
+  emptyCategoryMessage: string;
   resetFilters: string;
   clearSearch: string;
   whyTitle: string;
@@ -97,6 +98,7 @@ export interface Translations {
   faqTitle: string;
   cartTitle: string;
   emptyCart: string;
+  emptyCheckoutMessage: string;
   browseProducts: string;
   orderSummary: string;
   subtotal: string;
@@ -107,8 +109,21 @@ export interface Translations {
   viewCartPage: string;
   removeItem: string;
   checkoutTitle: string;
+  checkoutDepositTitle: string;
   shippingAddress: string;
   codNotice: string;
+  depositNotice: string;
+  depositBlockTitle: string;
+  depositAmountLabel: string;
+  remainingCodLabel: string;
+  depositPercentNote: string;
+  walletNumberLabel: string;
+  copyWalletBtn: string;
+  copiedWalletBtn: string;
+  depositInstructions: string;
+  confirmOrder: string;
+  confirmOrderPendingDeposit: string;
+  noCardNotice: string;
   fullName: string;
   fullNamePlaceholder: string;
   phone: string;
@@ -118,13 +133,15 @@ export interface Translations {
   addressPlaceholder: string;
   notes: string;
   notesPlaceholder: string;
-  confirmOrder: string;
-  noCardNotice: string;
   orderReadyTitle: string;
+  orderReadyDepositTitle: string;
   orderRefLabel: string;
   orderReadyWhatsappSub: string;
   orderReadyCopySub: string;
+  orderReadyDepositWhatsappSub: string;
+  orderReadyDepositCopySub: string;
   sendWhatsAppBtn: string;
+  sendReceiptWhatsAppBtn: string;
   copySummaryBtn: string;
   copiedSummaryBtn: string;
   goHome: string;
@@ -147,6 +164,8 @@ export interface Translations {
   openCartLabel: string;
   openWishlistLabel: string;
   searchNoResults: string;
+  governorates: Record<GovernorateId, string>;
+  variants: Record<string, string>;
 }
 
 const translationsAr: Translations = {
@@ -156,7 +175,7 @@ const translationsAr: Translations = {
   utilityCod: "الدفع عند الاستلام",
   utilityNoAccount: "بدون إنشاء حساب",
   utilityDeals: "عروض اليوم",
-  searchPlaceholder: "ابحث عن هاتف، ساعة، سماعة أو ملابس...",
+  searchPlaceholder: "ابحث عن منتج في المتجر...",
   searchLabel: "ابحث في المتجر",
   searchBtn: "بحث",
   allCategories: "كل الأقسام",
@@ -171,11 +190,11 @@ const translationsAr: Translations = {
   switchToLight: "التبديل إلى الوضع الفاتح",
   switchToDark: "التبديل إلى الوضع الداكن",
   switchLangLabel: "EN",
-  heroPill: "تشكيلة مختارة بعناية",
+  heroPill: "متجر القائد",
   heroTitle: "كل ما تحتاجه من منتجات يومية في مكان واحد",
   heroSub:
     "تسوّق الإلكترونيات والساعات والإكسسوارات والأزياء بأسعار واضحة بالجنيه المصري مع الدفع عند الاستلام.",
-  shopNow: "تصفّح المنتجات",
+  shopNow: "تصفّح الأقسام",
   exploreDeals: "عروض اليوم",
   promoDealsTitle: "خصومات اليوم",
   promoDealsSub: "أعلى نسب خصم متاحة الآن",
@@ -196,7 +215,6 @@ const translationsAr: Translations = {
   sortDefault: "الافتراضي",
   priceLowHigh: "السعر: من الأقل للأعلى",
   priceHighLow: "السعر: من الأعلى للأقل",
-  ratingHighLow: "الأعلى تقييماً",
   priceFilter: "تصفية بالسعر",
   priceRange: "الحد الأقصى للسعر",
   addToCart: "أضف للسلة",
@@ -215,9 +233,10 @@ const translationsAr: Translations = {
   addWishlist: "أضف للمفضلة",
   removeWishlist: "إزالة من المفضلة",
   wishlistTitle: "المفضلة",
-  wishlistEmpty: "قائمة المفضلة فارغة حالياً. اضغط على علامة القلب لحفظ المنتجات التي تعجبك.",
-  noSearchResultsTitle: "لا توجد منتجات مطابقة",
-  noSearchResultsSub: "جرّب تعديل كلمة البحث أو رفع الحد الأقصى للسعر.",
+  wishlistEmpty: "قائمة المفضلة فارغة حالياً.",
+  noSearchResultsTitle: "لا توجد نتائج",
+  noSearchResultsSub: "لم نعثر على منتجات مطابقة لبحثك.",
+  emptyCategoryMessage: "لا توجد منتجات متاحة في هذا القسم حالياً.",
   resetFilters: "إعادة ضبط التصفية",
   clearSearch: "مسح البحث",
   whyTitle: "لماذا تشتري مننا",
@@ -230,13 +249,13 @@ const translationsAr: Translations = {
   whyPricesTitle: "أسعار واضحة بالجنيه",
   whyPricesSub: "جميع الأسعار معروضة بوضوح بالجنيه المصري دون رسوم مخفية.",
   followTitle: "تابعنا وتواصل معنا",
-  followSub: "تابع أحدث المنتجات والعروض عبر قنوات القائد ستور الرسمية.",
+  followSub: "تابع أحدث التحديثات عبر قنوات القائد ستور الرسمية.",
   whatsappLabel: "واتساب المتجر",
   callLabel: "اتصال هاتفي",
   emailLabel: "البريد الإلكتروني",
   tiktokLabel: "تيك توك القائد ستور",
   footerAbout:
-    "إلكترونيات وساعات وإكسسوارات وأزياء مختارة بعناية، مع تجربة شراء مباشرة وبسيطة بنظام الدفع عند الاستلام.",
+    "إلكترونيات وساعات وإكسسوارات وأزياء بتجربة شراء مباشرة وبسيطة بنظام الدفع عند الاستلام.",
   footerShop: "الأقسام",
   footerHelp: "روابط سريعة",
   footerContact: "التواصل",
@@ -245,8 +264,9 @@ const translationsAr: Translations = {
   home: "الرئيسية",
   faqTitle: "الأسئلة الشائعة",
   cartTitle: "سلة التسوق",
-  emptyCart: "سلة التسوق فارغة حالياً. تصفّح المنتجات وأضف ما يناسبك.",
-  browseProducts: "تصفّح المنتجات",
+  emptyCart: "سلة التسوق فارغة حالياً.",
+  emptyCheckoutMessage: "لا يمكن إتمام الطلب لأن سلة التسوق فارغة.",
+  browseProducts: "العودة للمتجر",
   orderSummary: "ملخص الطلب",
   subtotal: "المجموع الفرعي",
   shipping: "الشحن",
@@ -256,8 +276,22 @@ const translationsAr: Translations = {
   viewCartPage: "عرض صفحة السلة",
   removeItem: "حذف",
   checkoutTitle: "إتمام الطلب — الدفع عند الاستلام",
+  checkoutDepositTitle: "إتمام الطلب — عربون + الدفع عند الاستلام",
   shippingAddress: "بيانات التوصيل",
   codNotice: "طريقة الدفع المتاحة حالياً: الدفع عند الاستلام فقط.",
+  depositNotice: "يتطلب تأكيد الطلب دفع عربون مسبقاً وتحصيل المتبقي عند الاستلام.",
+  depositBlockTitle: "العربون المطلوب قبل الشحن",
+  depositAmountLabel: "قيمة العربون",
+  remainingCodLabel: "المتبقي نقداً عند الاستلام",
+  depositPercentNote: "يُحسب العربون من المجموع الفرعي فقط (لا يشمل الشحن).",
+  walletNumberLabel: "رقم المحفظة للتحويل",
+  copyWalletBtn: "نسخ الرقم",
+  copiedWalletBtn: "تم النسخ",
+  depositInstructions:
+    "حوّل العربون، ثم أرسل إيصال التحويل إلى واتساب المتجر؛ يتم تأكيد الطلب بعد استلام العربون.",
+  confirmOrder: "تجهيز طلب الدفع عند الاستلام",
+  confirmOrderPendingDeposit: "تقديم الطلب (بانتظار العربون)",
+  noCardNotice: "لا نطلب أي بيانات بطاقة بنكية. يتم تأكيد الطلب بعد المراجعة.",
   fullName: "الاسم بالكامل",
   fullNamePlaceholder: "مثال: أحمد محمد علي",
   phone: "رقم الموبايل المصري",
@@ -267,14 +301,18 @@ const translationsAr: Translations = {
   addressPlaceholder: "الشارع، رقم المبنى، الدور، علامة مميزة",
   notes: "ملاحظات إضافية (اختياري)",
   notesPlaceholder: "وقت مناسب للتواصل أو أي تفاصيل أخرى",
-  confirmOrder: "تجهيز طلب الدفع عند الاستلام",
-  noCardNotice: "لا نطلب أي بيانات بطاقة بنكية. يتم تأكيد الطلب والدفع نقداً عند الاستلام.",
   orderReadyTitle: "تم تجهيز ملخص طلبك بنجاح",
+  orderReadyDepositTitle: "تم تسجيل الطلب بانتظار تحويل العربون",
   orderRefLabel: "رقم المرجع",
   orderReadyWhatsappSub:
     "راجع ملخص الطلب التالي ثم اضغط على «أرسل الطلب على واتساب» لتأكيد التوصيل والدفع عند الاستلام.",
   orderReadyCopySub: "راجع ملخص الطلب التالي ويمكنك نسخه للاحتفاظ بتفاصيل طلبك كاملة.",
+  orderReadyDepositWhatsappSub:
+    "حوّل مبلغ العربون إلى المحفظة الموضحة ثم أرسل إيصال التحويل عبر واتساب لتأكيد طلبك.",
+  orderReadyDepositCopySub:
+    "احتفظ بملخص الطلب ورقم المرجع، وحوّل مبلغ العربون إلى المحفظة الموضحة لإتمام التأكيد.",
   sendWhatsAppBtn: "أرسل الطلب على واتساب",
+  sendReceiptWhatsAppBtn: "إرسال إيصال العربون على واتساب",
   copySummaryBtn: "نسخ تفاصيل الطلب",
   copiedSummaryBtn: "تم نسخ تفاصيل الطلب",
   goHome: "العودة للرئيسية",
@@ -285,9 +323,9 @@ const translationsAr: Translations = {
   relatedProducts: "منتجات مشابهة",
   notFoundTitle: "الصفحة غير موجودة",
   notFoundSub:
-    "الرابط الذي تحاول الوصول إليه غير متاح حالياً. يمكنك العودة إلى الصفحة الرئيسية وتصفّح المنتجات.",
+    "الرابط الذي تحاول الوصول إليه غير متاح حالياً. يمكنك العودة إلى الصفحة الرئيسية.",
   productNotFoundTitle: "المنتج غير موجود",
-  productNotFoundSub: "يبدو أن الرابط الذي فتحته غير متاح أو تم إزالة المنتج.",
+  productNotFoundSub: "الرابط الذي فتحته غير متاح أو تم إزالة المنتج.",
   currencyUnit: "ج.م",
   errName: "يرجى إدخال الاسم بالكامل (3 أحرف على الأقل).",
   errPhone: "يرجى إدخال رقم موبايل مصري صحيح (11 رقماً يبدأ بـ 010 أو 011 أو 012 أو 015).",
@@ -297,7 +335,37 @@ const translationsAr: Translations = {
   increaseQty: "زيادة الكمية",
   openCartLabel: "فتح سلة التسوق",
   openWishlistLabel: "فتح قائمة المفضلة",
-  searchNoResults: "لا توجد منتجات مطابقة لبحثك.",
+  searchNoResults: "لا توجد نتائج مطابقة لبحثك.",
+  governorates: {
+    cairo: "القاهرة",
+    giza: "الجيزة",
+    alexandria: "الإسكندرية",
+    qalyubia: "القليوبية",
+    sharqia: "الشرقية",
+    dakahlia: "الدقهلية",
+    gharbia: "الغربية",
+    menoufia: "المنوفية",
+    beheira: "البحيرة",
+    "kafr-el-sheikh": "كفر الشيخ",
+    damietta: "دمياط",
+    "port-said": "بورسعيد",
+    ismailia: "الإسماعيلية",
+    suez: "السويس",
+    faiyum: "الفيوم",
+    "beni-suef": "بني سويف",
+    minya: "المنيا",
+    assiut: "أسيوط",
+    sohag: "سوهاج",
+    qena: "قنا",
+    luxor: "الأقصر",
+    aswan: "أسوان",
+    "red-sea": "البحر الأحمر",
+    "new-valley": "الوادي الجديد",
+    matrouh: "مطروح",
+    "north-sinai": "شمال سيناء",
+    "south-sinai": "جنوب سيناء",
+  },
+  variants: {},
 };
 
 const translationsEn: Translations = {
@@ -307,7 +375,7 @@ const translationsEn: Translations = {
   utilityCod: "Cash on delivery",
   utilityNoAccount: "No account required",
   utilityDeals: "Today's Deals",
-  searchPlaceholder: "Search phones, watches, headphones, or apparel...",
+  searchPlaceholder: "Search products in store...",
   searchLabel: "Search store",
   searchBtn: "Search",
   allCategories: "All Categories",
@@ -322,11 +390,11 @@ const translationsEn: Translations = {
   switchToLight: "Switch to light theme",
   switchToDark: "Switch to dark theme",
   switchLangLabel: "عربي",
-  heroPill: "Curated everyday selection",
+  heroPill: "Al Qaed Store",
   heroTitle: "Everything you need in one modern store",
   heroSub:
     "Shop electronics, watches, accessories, and apparel with clear EGP pricing and cash on delivery.",
-  shopNow: "Browse Products",
+  shopNow: "Browse Categories",
   exploreDeals: "Today's Deals",
   promoDealsTitle: "Daily Discounts",
   promoDealsSub: "Highest current markdowns",
@@ -347,7 +415,6 @@ const translationsEn: Translations = {
   sortDefault: "Featured",
   priceLowHigh: "Price: Low to High",
   priceHighLow: "Price: High to Low",
-  ratingHighLow: "Top Rated",
   priceFilter: "Price filter",
   priceRange: "Max Price",
   addToCart: "Add to Cart",
@@ -366,9 +433,10 @@ const translationsEn: Translations = {
   addWishlist: "Add to wishlist",
   removeWishlist: "Remove from wishlist",
   wishlistTitle: "Wishlist",
-  wishlistEmpty: "Your wishlist is empty. Tap the heart icon on any product to save it here.",
-  noSearchResultsTitle: "No matching products",
-  noSearchResultsSub: "Try adjusting your search query or increasing the maximum price.",
+  wishlistEmpty: "Your wishlist is currently empty.",
+  noSearchResultsTitle: "No results found",
+  noSearchResultsSub: "No products matched your search query.",
+  emptyCategoryMessage: "No products are available in this category yet.",
   resetFilters: "Reset filters",
   clearSearch: "Clear search",
   whyTitle: "Why Shop With Us",
@@ -381,13 +449,13 @@ const translationsEn: Translations = {
   whyPricesTitle: "Clear EGP Pricing",
   whyPricesSub: "Every product price is listed clearly in Egyptian pounds.",
   followTitle: "Follow & Reach Us",
-  followSub: "Follow the latest releases and offers on Al Qaed Store's official channels.",
+  followSub: "Follow updates on Al Qaed Store's official channels.",
   whatsappLabel: "Store WhatsApp",
   callLabel: "Call Us",
   emailLabel: "Email",
   tiktokLabel: "Al Qaed Store on TikTok",
   footerAbout:
-    "Curated electronics, watches, accessories, and apparel with straightforward cash-on-delivery ordering.",
+    "Electronics, watches, accessories, and apparel with straightforward cash-on-delivery ordering.",
   footerShop: "Categories",
   footerHelp: "Quick Links",
   footerContact: "Contact",
@@ -396,8 +464,9 @@ const translationsEn: Translations = {
   home: "Home",
   faqTitle: "Frequently Asked Questions",
   cartTitle: "Shopping Cart",
-  emptyCart: "Your cart is currently empty. Browse products and add your favorites.",
-  browseProducts: "Browse Products",
+  emptyCart: "Your cart is currently empty.",
+  emptyCheckoutMessage: "Checkout is unavailable because your cart is empty.",
+  browseProducts: "Back to Store",
   orderSummary: "Order Summary",
   subtotal: "Subtotal",
   shipping: "Shipping",
@@ -407,8 +476,22 @@ const translationsEn: Translations = {
   viewCartPage: "View Cart Page",
   removeItem: "Remove",
   checkoutTitle: "Checkout — Cash on Delivery",
+  checkoutDepositTitle: "Checkout — Deposit + Cash on Delivery",
   shippingAddress: "Delivery Details",
   codNotice: "Available payment method: Cash on delivery only.",
+  depositNotice: "An upfront deposit is required to confirm this order; the rest is paid on delivery.",
+  depositBlockTitle: "Upfront Deposit Before Shipping",
+  depositAmountLabel: "Deposit amount",
+  remainingCodLabel: "Remaining cash on delivery",
+  depositPercentNote: "Deposit is calculated from the subtotal only (excludes shipping).",
+  walletNumberLabel: "Wallet number",
+  copyWalletBtn: "Copy number",
+  copiedWalletBtn: "Copied",
+  depositInstructions:
+    "Transfer the deposit, then send the transfer receipt to the store's WhatsApp; the order is confirmed after the deposit is received.",
+  confirmOrder: "Prepare Cash on Delivery Order",
+  confirmOrderPendingDeposit: "Place Order (Pending Deposit)",
+  noCardNotice: "We never ask for bank card details. Orders are confirmed after review.",
   fullName: "Full Name",
   fullNamePlaceholder: "Example: Ahmed Mohamed Ali",
   phone: "Egyptian Mobile Number",
@@ -418,14 +501,18 @@ const translationsEn: Translations = {
   addressPlaceholder: "Street, building number, floor, landmark",
   notes: "Additional Notes (optional)",
   notesPlaceholder: "Preferred contact time or extra directions",
-  confirmOrder: "Prepare Cash on Delivery Order",
-  noCardNotice: "We never ask for card details. Payment is cash upon delivery.",
   orderReadyTitle: "Your order summary is ready",
+  orderReadyDepositTitle: "Order placed pending deposit transfer",
   orderRefLabel: "Reference",
   orderReadyWhatsappSub:
     "Review the summary below, then tap \"Send Order on WhatsApp\" to confirm delivery and payment on arrival.",
   orderReadyCopySub: "Review the order summary below and copy it for your records.",
+  orderReadyDepositWhatsappSub:
+    "Transfer the deposit amount to the wallet shown below, then send your transfer receipt on WhatsApp to confirm the order.",
+  orderReadyDepositCopySub:
+    "Keep the order summary and reference number, and transfer the deposit amount to the wallet shown below.",
   sendWhatsAppBtn: "Send Order on WhatsApp",
+  sendReceiptWhatsAppBtn: "Send Deposit Receipt on WhatsApp",
   copySummaryBtn: "Copy Order Summary",
   copiedSummaryBtn: "Order Summary Copied",
   goHome: "Back to Home",
@@ -435,8 +522,7 @@ const translationsEn: Translations = {
   menuClose: "Close menu",
   relatedProducts: "Related Products",
   notFoundTitle: "Page Not Found",
-  notFoundSub:
-    "The page you requested is not available. Return to the homepage to keep browsing.",
+  notFoundSub: "The page you requested is not available. Return to the homepage.",
   productNotFoundTitle: "Product Not Found",
   productNotFoundSub: "This product link is unavailable or the item was removed.",
   currencyUnit: "EGP",
@@ -449,6 +535,36 @@ const translationsEn: Translations = {
   openCartLabel: "Open shopping cart",
   openWishlistLabel: "Open wishlist",
   searchNoResults: "No products match your search.",
+  governorates: {
+    cairo: "Cairo",
+    giza: "Giza",
+    alexandria: "Alexandria",
+    qalyubia: "Qalyubia",
+    sharqia: "Sharqia",
+    dakahlia: "Dakahlia",
+    gharbia: "Gharbia",
+    menoufia: "Menoufia",
+    beheira: "Beheira",
+    "kafr-el-sheikh": "Kafr El Sheikh",
+    damietta: "Damietta",
+    "port-said": "Port Said",
+    ismailia: "Ismailia",
+    suez: "Suez",
+    faiyum: "Faiyum",
+    "beni-suef": "Beni Suef",
+    minya: "Minya",
+    assiut: "Assiut",
+    sohag: "Sohag",
+    qena: "Qena",
+    luxor: "Luxor",
+    aswan: "Aswan",
+    "red-sea": "Red Sea",
+    "new-valley": "New Valley",
+    matrouh: "Matrouh",
+    "north-sinai": "North Sinai",
+    "south-sinai": "South Sinai",
+  },
+  variants: {},
 };
 
 const LANG_STORAGE_KEY = "alqaed-lang";
@@ -461,6 +577,8 @@ interface LanguageContextType {
   dir: "ltr" | "rtl";
   formatAmount: (amount: number) => string;
   formatPrice: (amount: number) => string;
+  getGovernorateLabel: (id: string) => string;
+  getVariantLabel: (variantKey: string) => string;
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
@@ -513,9 +631,34 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const t = language === "ar" ? translationsAr : translationsEn;
 
+  const getGovernorateLabel = useCallback(
+    (id: string) => {
+      const map = t.governorates as Record<string, string>;
+      return map[id] || id;
+    },
+    [t]
+  );
+
+  const getVariantLabel = useCallback(
+    (variantKey: string) => {
+      return t.variants[variantKey] || variantKey;
+    },
+    [t]
+  );
+
   return (
     <LanguageContext.Provider
-      value={{ language, t, setLanguage, toggleLanguage, dir, formatAmount, formatPrice }}
+      value={{
+        language,
+        t,
+        setLanguage,
+        toggleLanguage,
+        dir,
+        formatAmount,
+        formatPrice,
+        getGovernorateLabel,
+        getVariantLabel,
+      }}
     >
       {children}
     </LanguageContext.Provider>

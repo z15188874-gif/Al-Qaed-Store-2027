@@ -1,15 +1,19 @@
 /**
- * Single store contact configuration sourced strictly from build-time env vars.
- * Never hardcode private numbers or developer instructions in UI components.
- * Unconfigured values evaluate to null/empty so callers hide those elements entirely.
+ * Single store configuration sourced strictly from build-time environment variables.
+ * Never hardcode private phone numbers, wallet numbers, or developer instructions in UI code.
+ * Unconfigured values evaluate to empty/null so callers hide those elements cleanly.
  */
 
 const rawWhatsApp = String(import.meta.env.VITE_STORE_WHATSAPP ?? "").trim();
 const rawEmail = String(import.meta.env.VITE_STORE_EMAIL ?? "").trim();
+const rawDepositEnabled = String(import.meta.env.VITE_DEPOSIT_ENABLED ?? "").trim().toLowerCase();
+const rawDepositPercent = Number(String(import.meta.env.VITE_DEPOSIT_PERCENT ?? "").trim());
+const rawWalletNumber = String(import.meta.env.VITE_DEPOSIT_WALLET_NUMBER ?? "").trim();
+const rawWalletLabel = String(import.meta.env.VITE_DEPOSIT_WALLET_LABEL ?? "").trim();
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function normalizeWhatsApp(input: string): {
+function normalizePhone(input: string): {
   waDigits: string;
   telHref: string;
   phoneDisplay: string;
@@ -44,22 +48,73 @@ function normalizeWhatsApp(input: string): {
   };
 }
 
-const normalizedPhone = normalizeWhatsApp(rawWhatsApp);
+const normalizedPhone = normalizePhone(rawWhatsApp);
 const normalizedEmail = EMAIL_REGEX.test(rawEmail) ? rawEmail : "";
+const depositPercent =
+  Number.isFinite(rawDepositPercent) && rawDepositPercent > 0 && rawDepositPercent <= 100
+    ? rawDepositPercent
+    : 0;
 
-export const STORE_CONTACT = {
-  whatsappNumber: normalizedPhone?.waDigits || "",
-  phoneDisplay: normalizedPhone?.phoneDisplay || "",
-  telHref: normalizedPhone?.telHref || null,
-  whatsappHref: normalizedPhone ? `https://wa.me/${normalizedPhone.waDigits}` : null,
-  email: normalizedEmail,
-  mailtoHref: normalizedEmail ? `mailto:${normalizedEmail}` : null,
-  hasPhone: Boolean(normalizedPhone),
-  hasEmail: Boolean(normalizedEmail),
-  hasAnyContact: Boolean(normalizedPhone || normalizedEmail),
+export const storeConfig = {
+  payments: {
+    depositEnabled: rawDepositEnabled === "true",
+    depositPercent,
+    walletNumber: rawWalletNumber,
+    walletLabel: rawWalletLabel,
+    whatsappNumber: normalizedPhone?.waDigits || "",
+  },
+  contact: {
+    phoneDisplay: normalizedPhone?.phoneDisplay || "",
+    telHref: normalizedPhone?.telHref || null,
+    whatsappHref: normalizedPhone ? `https://wa.me/${normalizedPhone.waDigits}` : null,
+    email: normalizedEmail,
+    mailtoHref: normalizedEmail ? `mailto:${normalizedEmail}` : null,
+    hasPhone: Boolean(normalizedPhone),
+    hasEmail: Boolean(normalizedEmail),
+    hasAnyContact: Boolean(normalizedPhone || normalizedEmail),
+  },
 };
 
+export const STORE_CONTACT = {
+  whatsappNumber: storeConfig.payments.whatsappNumber,
+  phoneDisplay: storeConfig.contact.phoneDisplay,
+  telHref: storeConfig.contact.telHref,
+  whatsappHref: storeConfig.contact.whatsappHref,
+  email: storeConfig.contact.email,
+  mailtoHref: storeConfig.contact.mailtoHref,
+  hasPhone: storeConfig.contact.hasPhone,
+  hasEmail: storeConfig.contact.hasEmail,
+  hasAnyContact: storeConfig.contact.hasAnyContact,
+};
+
+export function isDepositActive(): boolean {
+  return (
+    storeConfig.payments.depositEnabled &&
+    storeConfig.payments.depositPercent > 0 &&
+    storeConfig.payments.walletNumber.length > 0
+  );
+}
+
+/**
+ * Computes the upfront deposit from the order subtotal ONLY (never shipping),
+ * rounded to the nearest whole Egyptian pound.
+ */
+export function calculateDepositBreakdown(subtotal: number): {
+  depositAmount: number;
+  remainingAmount: number;
+  depositPercent: number;
+} {
+  const pct = isDepositActive() ? storeConfig.payments.depositPercent : 0;
+  const depositAmount = pct > 0 ? Math.round((subtotal * pct) / 100) : 0;
+  const remainingAmount = Math.max(0, subtotal - depositAmount);
+  return {
+    depositAmount,
+    remainingAmount,
+    depositPercent: pct,
+  };
+}
+
 export function buildWhatsAppUrl(message: string): string | null {
-  if (!STORE_CONTACT.whatsappNumber) return null;
-  return `https://wa.me/${STORE_CONTACT.whatsappNumber}?text=${encodeURIComponent(message)}`;
+  if (!storeConfig.payments.whatsappNumber) return null;
+  return `https://wa.me/${storeConfig.payments.whatsappNumber}?text=${encodeURIComponent(message)}`;
 }

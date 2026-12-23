@@ -16,7 +16,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   onClose,
   onAddToCart,
 }) => {
-  const { t, language, formatAmount } = useI18n();
+  const { t, language, formatAmount, getVariantLabel } = useI18n();
   const dialogRef = useRef<HTMLDivElement>(null);
   const closeBtnRef = useRef<HTMLButtonElement>(null);
 
@@ -146,7 +146,10 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               {product.colors && product.colors.length > 0 && (
                 <div className="space-y-2">
                   <p className="text-[13px] font-bold text-ink">
-                    {t.color}: <span className="text-brand-text">{selectedColor}</span>
+                    {t.color}:{" "}
+                    <span className="text-brand-text">
+                      {getVariantLabel(selectedColor)}
+                    </span>
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {product.colors.map((color) => (
@@ -161,7 +164,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                             : "bg-surface-2 border-line-strong text-ink hover:border-brand"
                         }`}
                       >
-                        {color}
+                        {getVariantLabel(color)}
                       </button>
                     ))}
                   </div>
