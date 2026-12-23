@@ -1,0 +1,75 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "A product available in Al Qaed Store",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "nameEn": { "type": "string" },
+        "nameAr": { "type": "string" },
+        "descriptionEn": { "type": "string" },
+        "descriptionAr": { "type": "string" },
+        "price": { "type": "number" },
+        "originalPrice": { "type": "number" },
+        "category": { "type": "string" },
+        "image": { "type": "string" },
+        "rating": { "type": "number" },
+        "reviewsCount": { "type": "number" },
+        "reviews": { "type": "array" },
+        "sizes": { "type": "array" },
+        "colors": { "type": "array" },
+        "specsEn": { "type": "array" },
+        "specsAr": { "type": "array" },
+        "isFeatured": { "type": "boolean" },
+        "isTrending": { "type": "boolean" },
+        "stock": { "type": "number" }
+      },
+      "required": ["id", "nameEn", "nameAr", "price", "category", "image", "stock"]
+    },
+    "User": {
+      "title": "User",
+      "description": "User profile with role details",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "customer"] }
+      },
+      "required": ["id", "name", "email", "role"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "An order placed in the store",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "userName": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "items": { "type": "array" },
+        "total": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "processing", "shipped", "delivered"] },
+        "date": { "type": "string" },
+        "shippingAddress": { "type": "string" },
+        "paymentMethod": { "type": "string" }
+      },
+      "required": ["id", "userId", "items", "total", "status", "date", "shippingAddress", "paymentMethod"]
+    }
+  },
+  "firestore": {
+    "products/{productId}": {
+      "schema": "Product",
+      "description": "Collection of all items sold in Al Qaed store"
+    },
+    "users/{userId}": {
+      "schema": "User",
+      "description": "User accounts detailing roles and profiles"
+    },
+    "orders/{orderId}": {
+      "schema": "Order",
+      "description": "Store orders placed by customers"
+    }
+  }
+}

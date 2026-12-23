@@ -1,0 +1,6 @@
+{
+  "name": "Al_Qaed Store",
+  "description": "منصة متجر القائد Al_Qaed Store الفخم - متجر إلكتروني عالمي فاخر يدعم العربية والإنجليزية بالكامل مع لوحة تحكم متكاملة ونظام دفع Stripe محاكى.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
