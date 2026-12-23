@@ -14,13 +14,8 @@
 import { CategoryInfo, Product } from "../types/store";
 
 export const SITE_URL =
-  (import.meta as any).env?.VITE_SITE_URL || "https://alqaed-store.vercel.app";
-
-// Public WhatsApp number (digits only, e.g. "2010XXXXXXXX").
-// Leave empty until the official store WhatsApp number is configured.
-export const STORE_WHATSAPP_NUMBER: string = String(
-  (import.meta as any).env?.VITE_STORE_WHATSAPP || ""
-).replace(/\D/g, "");
+  (typeof import.meta !== "undefined" && import.meta.env?.VITE_SITE_URL) ||
+  "https://alqaed-store.vercel.app";
 
 // TODO: Confirm real shipping fee and free-shipping threshold with the store owner.
 export const SHIPPING_CONFIG = {
@@ -420,23 +415,25 @@ export function buildWhatsAppOrderMessage(
 ): string {
   const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
   const lines = [
-    `طلب جديد من القائد ستور — رقم المرجع: ${orderRef}`,
+    `طلب جديد من القائد ستور`,
+    `رقم المرجع: ${orderRef}`,
     "────────────────────",
     ...items.map((item, idx) => {
       const opts = [item.color, item.size].filter(Boolean).join(" / ");
-      return `${idx + 1}. ${item.name}${opts ? ` (${opts})` : ""} × ${item.quantity} = ${formatEgp(
-        item.price * item.quantity
-      )}`;
+      return `${idx + 1}. ${item.name}${opts ? ` (${opts})` : ""} — الكمية: ${item.quantity} × ${formatEgp(
+        item.price
+      )} = ${formatEgp(item.price * item.quantity)}`;
     }),
     "────────────────────",
     `الإجمالي الفرعي: ${formatEgp(subtotal)}`,
     `الشحن: يُحدد عند التأكيد`,
+    `الإجمالي: ${formatEgp(subtotal)} (قبل الشحن)`,
     `طريقة الدفع: الدفع عند الاستلام`,
     "",
     `الاسم: ${customer.name}`,
     `الهاتف: ${customer.phone}`,
     `المحافظة: ${customer.governorate}`,
-    `العنوان: ${customer.address}`,
+    `العنوان: ${customer.governorate} - ${customer.address}`,
     ...(customer.notes?.trim() ? [`ملاحظات: ${customer.notes.trim()}`] : []),
   ];
   return lines.join("\n");

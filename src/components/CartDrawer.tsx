@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { CartItem } from "../types/store";
 import { useI18n } from "../utils/i18n";
 import { SafeImage } from "./SafeImage";
-import { X, ShoppingBag, Trash2, ArrowLeft } from "lucide-react";
+import { X, ShoppingBag, Trash2, ArrowLeft, ArrowRight } from "lucide-react";
 
 interface CartDrawerProps {
   isOpen: boolean;
@@ -25,8 +25,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   onUpdateQuantity,
   onRemoveItem,
 }) => {
-  const { t, formatPrice } = useI18n();
+  const { t, language, dir, formatPrice } = useI18n();
   const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const ArrowIcon = dir === "rtl" ? ArrowLeft : ArrowRight;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -52,19 +53,21 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   );
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden" role="dialog" aria-modal="true" aria-label={t.cartTitle}>
-      <div
-        className="absolute inset-0 bg-black/75 backdrop-blur-sm"
-        onClick={onClose}
-      />
+    <div
+      className="fixed inset-0 z-50 overflow-hidden"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t.cartTitle}
+    >
+      <div className="absolute inset-0 bg-black/50" onClick={onClose} />
 
-      <aside className="absolute inset-y-0 left-0 max-w-md w-full bg-[#0b1019] border-r border-slate-700 shadow-2xl flex flex-col">
+      <aside className="absolute inset-y-0 end-0 max-w-md w-full bg-surface border-s border-line card-shadow flex flex-col">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-slate-800 flex items-center justify-between bg-[#070b12]">
+        <div className="px-5 py-3.5 border-b border-line flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <ShoppingBag className="w-4 h-4 text-[#f59e0b]" aria-hidden="true" />
-            <h2 className="text-base font-bold text-white">{t.cartTitle}</h2>
-            <span className="text-xs bg-[#f59e0b]/15 text-[#f59e0b] px-2 py-0.5 rounded-full font-mono font-bold">
+            <ShoppingBag className="w-5 h-5 text-brand-text" strokeWidth={1.7} aria-hidden="true" />
+            <h2 className="text-[17px] font-extrabold text-ink">{t.cartTitle}</h2>
+            <span className="text-[12px] bg-brand-50 text-brand-text px-2 py-0.5 rounded-full font-bold tabular-nums">
               {cartItems.reduce((sum, i) => sum + i.quantity, 0)}
             </span>
           </div>
@@ -73,10 +76,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             type="button"
             onClick={onClose}
             aria-label={t.close}
-            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-100 hover:border-[#f59e0b] text-xs font-bold cursor-pointer"
+            className="min-w-[44px] min-h-[44px] rounded-[11px] bg-surface-2 border border-line text-ink hover:border-brand flex items-center justify-center cursor-pointer transition-colors"
           >
-            <X className="w-4 h-4" aria-hidden="true" />
-            <span>{t.close}</span>
+            <X className="w-5 h-5" strokeWidth={1.7} aria-hidden="true" />
           </button>
         </div>
 
@@ -84,133 +86,129 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         <div className="flex-1 overflow-y-auto p-5 space-y-3">
           {cartItems.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center space-y-3 py-12">
-              <div className="p-4 rounded-full bg-slate-950 border border-slate-800">
-                <ShoppingBag className="w-10 h-10 text-slate-400" aria-hidden="true" />
+              <div className="w-16 h-16 rounded-full bg-surface-2 border border-line flex items-center justify-center">
+                <ShoppingBag className="w-7 h-7 text-muted" strokeWidth={1.7} aria-hidden="true" />
               </div>
-              <p className="text-sm text-slate-300 max-w-xs leading-relaxed">
+              <p className="text-[14px] text-muted max-w-xs leading-relaxed">
                 {t.emptyCart}
               </p>
             </div>
           ) : (
-            cartItems.map((item) => (
-              <div
-                key={`${item.product.id}-${item.selectedColor || ""}-${item.selectedSize || ""}`}
-                className="flex gap-3 p-3 rounded-xl bg-slate-950 border border-slate-800"
-              >
-                <SafeImage
-                  src={item.product.image}
-                  alt={item.product.nameAr}
-                  width={68}
-                  height={68}
-                  className="w-16 h-16 rounded-lg object-cover border border-slate-800 shrink-0"
-                />
+            cartItems.map((item) => {
+              const title =
+                language === "ar" ? item.product.nameAr : item.product.nameEn;
+              return (
+                <div
+                  key={`${item.product.id}-${item.selectedColor || ""}-${item.selectedSize || ""}`}
+                  className="flex gap-3 p-3 rounded-[14px] bg-surface-2 border border-line"
+                >
+                  <SafeImage
+                    src={item.product.image}
+                    alt={title}
+                    width={72}
+                    height={72}
+                    className="w-[72px] h-[72px] rounded-[10px] object-cover bg-surface-3 border border-line shrink-0"
+                  />
 
-                <div className="flex-1 min-w-0 flex flex-col justify-between gap-2">
-                  <div>
-                    <Link
-                      to={`/product/${item.product.slug}`}
-                      onClick={onClose}
-                      className="text-sm font-bold text-white hover:text-[#f59e0b] transition line-clamp-1"
-                    >
-                      {item.product.nameAr}
-                    </Link>
-
-                    {(item.selectedColor || item.selectedSize) && (
-                      <div className="flex flex-wrap gap-1.5 mt-1">
-                        {item.selectedColor && (
-                          <span className="text-xs bg-slate-900 text-slate-200 px-2 py-0.5 rounded border border-slate-700">
-                            {item.selectedColor}
-                          </span>
-                        )}
-                        {item.selectedSize && (
-                          <span className="text-xs bg-slate-900 text-slate-200 px-2 py-0.5 rounded border border-slate-700 font-mono">
-                            {item.selectedSize}
-                          </span>
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 bg-slate-900 border border-slate-700 rounded-lg px-1 py-0.5">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onUpdateQuantity(
-                            item.product.id,
-                            item.quantity - 1,
-                            item.selectedColor,
-                            item.selectedSize
-                          )
-                        }
-                        aria-label={`تقليل كمية ${item.product.nameAr}`}
-                        className="w-7 h-7 rounded hover:bg-slate-800 text-white font-bold cursor-pointer"
+                  <div className="flex-1 min-w-0 flex flex-col justify-between gap-2">
+                    <div>
+                      <Link
+                        to={`/product/${item.product.slug}`}
+                        onClick={onClose}
+                        className="text-[14px] font-bold text-ink hover:text-brand-text line-clamp-1"
                       >
-                        −
-                      </button>
-                      <span className="text-xs font-mono font-bold text-white min-w-5 text-center">
-                        {item.quantity}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onUpdateQuantity(
-                            item.product.id,
-                            item.quantity + 1,
-                            item.selectedColor,
-                            item.selectedSize
-                          )
-                        }
-                        aria-label={`زيادة كمية ${item.product.nameAr}`}
-                        className="w-7 h-7 rounded hover:bg-slate-800 text-white font-bold cursor-pointer"
-                      >
-                        +
-                      </button>
+                        {title}
+                      </Link>
+                      {(item.selectedColor || item.selectedSize) && (
+                        <p className="text-[12px] text-muted mt-0.5">
+                          {[item.selectedColor, item.selectedSize]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </p>
+                      )}
                     </div>
 
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-bold font-mono text-[#f59e0b]">
-                        {formatPrice(item.product.price * item.quantity)}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          onRemoveItem(
-                            item.product.id,
-                            item.selectedColor,
-                            item.selectedSize
-                          )
-                        }
-                        aria-label={`حذف ${item.product.nameAr} من السلة`}
-                        className="p-1.5 rounded-lg text-slate-300 hover:text-red-300 hover:bg-red-950/40 transition cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" aria-hidden="true" />
-                      </button>
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="inline-flex items-center bg-surface border border-line-strong rounded-[10px]">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onUpdateQuantity(
+                              item.product.id,
+                              item.quantity - 1,
+                              item.selectedColor,
+                              item.selectedSize
+                            )
+                          }
+                          aria-label={`${t.decreaseQty}: ${title}`}
+                          className="min-w-[44px] min-h-[44px] rounded-s-[10px] hover:bg-surface-2 text-ink font-bold cursor-pointer"
+                        >
+                          −
+                        </button>
+                        <span className="text-[13.5px] font-bold text-ink min-w-[24px] text-center tabular-nums">
+                          {item.quantity}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onUpdateQuantity(
+                              item.product.id,
+                              item.quantity + 1,
+                              item.selectedColor,
+                              item.selectedSize
+                            )
+                          }
+                          aria-label={`${t.increaseQty}: ${title}`}
+                          className="min-w-[44px] min-h-[44px] rounded-e-[10px] hover:bg-surface-2 text-ink font-bold cursor-pointer"
+                        >
+                          +
+                        </button>
+                      </div>
+
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[13.5px] font-extrabold text-ink tabular-nums">
+                          {formatPrice(item.product.price * item.quantity)}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onRemoveItem(
+                              item.product.id,
+                              item.selectedColor,
+                              item.selectedSize
+                            )
+                          }
+                          aria-label={`${t.removeItem}: ${title}`}
+                          className="min-w-[44px] min-h-[44px] rounded-[10px] text-muted hover:text-sale hover:bg-danger-bg flex items-center justify-center transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="w-[18px] h-[18px]" strokeWidth={1.7} aria-hidden="true" />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
 
         {/* Footer */}
         {cartItems.length > 0 && (
-          <div className="p-5 border-t border-slate-800 bg-[#070b12] space-y-4">
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between text-slate-300">
+          <div className="p-5 border-t border-line bg-surface space-y-4">
+            <div className="space-y-2 text-[14px]">
+              <div className="flex justify-between text-muted">
                 <span>{t.subtotal}</span>
-                <span className="font-mono font-bold text-white">
+                <span className="font-bold text-ink tabular-nums">
                   {formatPrice(subtotal)}
                 </span>
               </div>
-              <div className="flex justify-between text-slate-300">
+              <div className="flex justify-between text-muted">
                 <span>{t.shipping}</span>
-                <span className="text-xs text-slate-200">{t.shippingTbd}</span>
+                <span className="text-[12.5px] text-muted">{t.shippingTbd}</span>
               </div>
-              <div className="flex justify-between text-white font-bold text-base pt-2 border-t border-slate-800">
+              <div className="flex justify-between text-ink font-extrabold text-[16px] pt-2 border-t border-line">
                 <span>{t.total}</span>
-                <span className="font-mono text-[#f59e0b]">
+                <span className="text-brand-text tabular-nums">
                   {formatPrice(subtotal)}
                 </span>
               </div>
@@ -220,17 +218,17 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               <Link
                 to="/checkout"
                 onClick={onClose}
-                className="w-full py-3 rounded-xl bg-[#f59e0b] hover:bg-amber-400 text-[#070b12] text-sm font-bold transition flex items-center justify-center gap-2"
+                className="w-full min-h-[46px] rounded-[11px] bg-brand hover:bg-brand-600 text-on-brand text-[14.5px] font-bold transition-colors flex items-center justify-center gap-2"
               >
                 <span>{t.checkoutBtn}</span>
-                <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                <ArrowIcon className="w-[18px] h-[18px]" strokeWidth={1.8} aria-hidden="true" />
               </Link>
               <Link
                 to="/cart"
                 onClick={onClose}
-                className="w-full py-2.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-slate-500 text-slate-100 text-sm font-semibold text-center transition"
+                className="w-full min-h-[44px] rounded-[11px] bg-surface-2 border border-line-strong hover:border-brand text-ink text-[14px] font-bold flex items-center justify-center transition-colors"
               >
-                عرض صفحة السلة
+                {t.viewCartPage}
               </Link>
             </div>
           </div>

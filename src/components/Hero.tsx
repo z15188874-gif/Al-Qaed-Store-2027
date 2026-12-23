@@ -1,52 +1,85 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { useI18n } from "../utils/i18n";
+import { Product } from "../types/store";
 import { SafeImage } from "./SafeImage";
-import { ArrowLeft, ShieldCheck, Truck, CreditCard, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 
 interface HeroProps {
+  products: Product[];
   onShopNowClick: () => void;
   onExploreDealsClick: () => void;
 }
 
 export const Hero: React.FC<HeroProps> = ({
+  products,
   onShopNowClick,
   onExploreDealsClick,
 }) => {
-  const { t } = useI18n();
+  const { t, language, dir, formatAmount } = useI18n();
+  const ArrowIcon = dir === "rtl" ? ArrowLeft : ArrowRight;
+
+  const featured =
+    products.find((p) => p.slug === "royal-chronograph-gold-watch") ||
+    products[0];
+  const dealsPick =
+    [...products].sort((a, b) => (b.discount || 0) - (a.discount || 0))[0] ||
+    products[0];
+  const trendingPick =
+    products.find((p) => p.isTrending && p.id !== featured?.id) ||
+    products[1] ||
+    products[0];
+  const newestPick =
+    products.find((p) => p.slug === "alqaed-phone-15-pro-max-edition") ||
+    products[2] ||
+    products[0];
+
+  const featuredTitle = language === "ar" ? featured.nameAr : featured.nameEn;
+
+  const promoCards = [
+    {
+      title: t.promoDealsTitle,
+      sub: t.promoDealsSub,
+      product: dealsPick,
+      href: "#deals-section",
+      accent: "text-sale",
+    },
+    {
+      title: t.promoTrendingTitle,
+      sub: t.promoTrendingSub,
+      product: trendingPick,
+      href: "#trending-section",
+      accent: "text-brand-text",
+    },
+    {
+      title: t.promoNewTitle,
+      sub: t.promoNewSub,
+      product: newestPick,
+      href: "#catalog-section",
+      accent: "text-ok",
+    },
+  ];
 
   return (
     <section
       aria-labelledby="hero-heading"
-      className="relative w-full rounded-3xl border border-slate-800 bg-[#070b12] overflow-hidden my-6"
+      className="grid grid-cols-1 lg:grid-cols-[1fr_300px] gap-4 items-stretch"
     >
-      {/* Subtle Ambient Glow */}
-      <div
-        aria-hidden="true"
-        className="absolute -top-24 -right-24 w-96 h-96 rounded-full blur-[120px] bg-[#f59e0b]/12 pointer-events-none"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute -bottom-24 -left-24 w-80 h-80 rounded-full blur-[110px] bg-indigo-500/10 pointer-events-none"
-      />
-
-      <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center p-6 sm:p-10 lg:p-14">
-        {/* Text Column */}
-        <div className="lg:col-span-6 flex flex-col items-start space-y-5 text-right">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#f59e0b]/12 border border-[#f59e0b]/30 text-[#f59e0b] text-xs font-bold">
-            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>أهلاً بك في القائد ستور</span>
-          </div>
+      {/* Main Hero Panel */}
+      <div className="bg-brand-50 border border-line rounded-[20px] p-6 sm:p-10 grid grid-cols-1 md:grid-cols-[1fr_280px] lg:grid-cols-[1fr_310px] gap-6 items-center">
+        <div className="space-y-4 text-start min-w-0">
+          <span className="inline-flex items-center px-3 py-1 rounded-full bg-surface border border-line text-[12.5px] font-bold text-brand-text">
+            {t.heroPill}
+          </span>
 
           <h1
             id="hero-heading"
-            className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white leading-[1.2] tracking-tight"
+            className="text-[28px] sm:text-[36px] lg:text-[40px] leading-[1.25] font-extrabold text-ink text-balance"
           >
-            كل ما تحتاجه{" "}
-            <span className="text-[#f59e0b]">في مكان واحد</span>
+            {t.heroTitle}
           </h1>
 
-          <p className="text-slate-200 text-sm sm:text-base max-w-xl leading-relaxed">
+          <p className="text-[15px] leading-[1.7] text-muted max-w-xl">
             {t.heroSub}
           </p>
 
@@ -54,119 +87,81 @@ export const Hero: React.FC<HeroProps> = ({
             <button
               type="button"
               onClick={onShopNowClick}
-              className="px-6 py-3 rounded-xl bg-[#f59e0b] hover:bg-amber-400 text-[#070b12] font-bold text-sm transition flex items-center gap-2 cursor-pointer"
+              className="min-h-[46px] px-6 rounded-[11px] bg-brand hover:bg-brand-600 text-on-brand text-[14.5px] font-bold inline-flex items-center gap-2 transition-colors cursor-pointer"
             >
               <span>{t.shopNow}</span>
-              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+              <ArrowIcon className="w-[18px] h-[18px]" strokeWidth={1.8} aria-hidden="true" />
             </button>
 
             <button
               type="button"
               onClick={onExploreDealsClick}
-              className="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-100 font-semibold text-sm border border-slate-700 transition cursor-pointer"
+              className="min-h-[46px] px-6 rounded-[11px] bg-surface hover:bg-surface-2 text-ink border border-line-strong text-[14.5px] font-bold transition-colors cursor-pointer"
             >
               {t.exploreDeals}
             </button>
           </div>
-
-          {/* Honest Service Perks (no invented numbers or thresholds) */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 w-full border-t border-slate-800">
-            <div className="flex items-start gap-2.5">
-              <div className="p-2 rounded-lg bg-[#f59e0b]/12 text-[#f59e0b] border border-[#f59e0b]/25 shrink-0">
-                <CreditCard className="w-4 h-4" aria-hidden="true" />
-              </div>
-              <div>
-                <p className="text-xs font-bold text-white">الدفع عند الاستلام</p>
-                <p className="text-xs text-slate-300 mt-0.5">
-                  عاين طلبك وادفع نقداً عند التوصيل
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-2.5">
-              <div className="p-2 rounded-lg bg-[#f59e0b]/12 text-[#f59e0b] border border-[#f59e0b]/25 shrink-0">
-                <Truck className="w-4 h-4" aria-hidden="true" />
-              </div>
-              <div>
-                <p className="text-xs font-bold text-white">توصيل داخل مصر</p>
-                <p className="text-xs text-slate-300 mt-0.5">
-                  تكلفة وموعد الشحن تُؤكد معك قبل الإرسال
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-2.5">
-              <div className="p-2 rounded-lg bg-[#f59e0b]/12 text-[#f59e0b] border border-[#f59e0b]/25 shrink-0">
-                <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-              </div>
-              <div>
-                <p className="text-xs font-bold text-white">طلب واضح ومباشر</p>
-                <p className="text-xs text-slate-300 mt-0.5">
-                  بدون تسجيل حساب أو بيانات بطاقة بنكية
-                </p>
-              </div>
-            </div>
-          </div>
         </div>
 
-        {/* Visual Grid Column — Non-overlapping, responsive, self-hosted WebP */}
-        <div className="lg:col-span-6">
-          <div className="grid grid-cols-2 gap-3 sm:gap-4">
-            {/* Primary LCP Featured Product */}
-            <Link
-              to="/product/royal-chronograph-gold-watch"
-              className="col-span-2 sm:col-span-1 sm:row-span-2 group relative rounded-2xl overflow-hidden border border-[#f59e0b]/35 bg-slate-950 flex flex-col justify-between"
-            >
-              <SafeImage
-                src="/images/prod-4.webp"
-                alt="ساعة كرونوغراف رويال الذهبية"
-                width={640}
-                height={640}
-                eager
-                fetchPriority="high"
-                className="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-500"
-              />
-              <div className="p-3 bg-[#070b12] border-t border-slate-800">
-                <p className="text-xs font-bold text-[#f59e0b]">قطعة مميزة</p>
-                <h2 className="text-sm font-bold text-white mt-0.5 truncate">
-                  ساعة كرونوغراف رويال
-                </h2>
-              </div>
-            </Link>
-
-            <Link
-              to="/product/alqaed-phone-15-pro-max-edition"
-              className="group rounded-2xl overflow-hidden border border-slate-800 hover:border-[#f59e0b]/40 bg-slate-950 transition"
-            >
-              <SafeImage
-                src="/images/prod-1.webp"
-                alt="آيفون 15 برو ماكس إصدار القائد"
-                width={640}
-                height={640}
-                className="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-500"
-              />
-              <p className="p-2.5 text-xs font-bold text-slate-100 text-center truncate border-t border-slate-800">
-                إلكترونيات فاخرة
-              </p>
-            </Link>
-
-            <Link
-              to="/product/stealth-anc-wireless-headphones"
-              className="group rounded-2xl overflow-hidden border border-slate-800 hover:border-[#f59e0b]/40 bg-slate-950 transition"
-            >
-              <SafeImage
-                src="/images/prod-3.webp"
-                alt="سماعات رأس لاسلكية عازلة للضوضاء"
-                width={640}
-                height={640}
-                className="w-full aspect-square object-cover group-hover:scale-105 transition-transform duration-500"
-              />
-              <p className="p-2.5 text-xs font-bold text-slate-100 text-center truncate border-t border-slate-800">
-                صوتيات عالية النقاء
-              </p>
-            </Link>
+        {/* Featured Product LCP Image */}
+        <Link
+          to={`/product/${featured.slug}`}
+          className="group relative block rounded-[16px] overflow-hidden bg-surface-3 border border-line card-shadow card-shadow-hover transition-shadow mx-auto w-full max-w-[310px]"
+        >
+          <SafeImage
+            src={featured.image}
+            alt={featuredTitle}
+            width={640}
+            height={640}
+            eager
+            fetchPriority="high"
+            className="w-full aspect-square object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+          />
+          <div className="absolute bottom-3 start-3 end-3 flex items-center justify-between gap-2 px-3 py-2 rounded-[11px] bg-surface/95 border border-line">
+            <span className="text-[13px] font-bold text-ink truncate">
+              {featuredTitle}
+            </span>
+            <span className="text-[13.5px] font-extrabold text-brand-text whitespace-nowrap tabular-nums">
+              {formatAmount(featured.price)}{" "}
+              <span className="text-[11px] font-semibold text-muted">
+                {t.currencyUnit}
+              </span>
+            </span>
           </div>
-        </div>
+        </Link>
+      </div>
+
+      {/* Side Promo Column */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-4">
+        {promoCards.map((card) => {
+          const itemTitle =
+            language === "ar" ? card.product.nameAr : card.product.nameEn;
+          return (
+            <a
+              key={card.title}
+              href={card.href}
+              className="group bg-surface border border-line rounded-[14px] p-4 card-shadow card-shadow-hover transition-shadow flex items-center justify-between gap-3"
+            >
+              <div className="space-y-1 min-w-0 text-start">
+                <p className={`text-[12.5px] font-bold ${card.accent}`}>
+                  {card.title}
+                </p>
+                <p className="text-[14.5px] font-bold text-ink leading-snug line-clamp-2">
+                  {card.sub}
+                </p>
+              </div>
+              <div className="w-[84px] h-[84px] rounded-[11px] overflow-hidden bg-surface-3 border border-line shrink-0">
+                <SafeImage
+                  src={card.product.image}
+                  alt={itemTitle}
+                  width={168}
+                  height={168}
+                  className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.05]"
+                />
+              </div>
+            </a>
+          );
+        })}
       </div>
     </section>
   );

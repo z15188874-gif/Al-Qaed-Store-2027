@@ -1,8 +1,25 @@
 {
+  "trailingSlash": false,
   "rewrites": [
     {
-      "source": "/((?!assets/|images/|favicon\\.png|robots\\.txt|sitemap\\.xml).*)",
+      "source": "/",
       "destination": "/index.html"
+    },
+    {
+      "source": "/category/:slug(electronics|accessories|fashion|general)",
+      "destination": "/category/:slug/index.html"
+    },
+    {
+      "source": "/product/:slug(alqaed-phone-15-pro-max-edition|orion-stealth-pro-laptop|stealth-anc-wireless-headphones|royal-chronograph-gold-watch|royale-leather-handbag|gold-aviator-polarized-sunglasses|aura-insulated-thermal-flask|gold-embroidered-elite-hoodie|gilded-leather-bomber-jacket)",
+      "destination": "/product/:slug/index.html"
+    },
+    {
+      "source": "/cart",
+      "destination": "/cart/index.html"
+    },
+    {
+      "source": "/checkout",
+      "destination": "/checkout/index.html"
     }
   ],
   "headers": [
@@ -54,7 +71,7 @@
       ]
     },
     {
-      "source": "/index.html",
+      "source": "/(index\\.html|404\\.html|cart|checkout|category/.*|product/.*)",
       "headers": [
         {
           "key": "Cache-Control",

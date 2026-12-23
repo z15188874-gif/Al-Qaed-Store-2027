@@ -2,10 +2,8 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { CartItem } from "../types/store";
 import { useI18n } from "../utils/i18n";
-import {
-  buildWhatsAppOrderMessage,
-  STORE_WHATSAPP_NUMBER,
-} from "../data/products";
+import { buildWhatsAppOrderMessage } from "../data/products";
+import { buildWhatsAppUrl } from "../config/store";
 import { SafeImage } from "./SafeImage";
 import { CheckCircle, Copy, MessageCircle, ShieldCheck } from "lucide-react";
 
@@ -42,6 +40,14 @@ const EGYPT_GOVERNORATES = [
 // Validates Egyptian mobile numbers: 010, 011, 012, 015 followed by 8 digits
 const EGYPT_PHONE_REGEX = /^01[0125]\d{8}$/;
 
+function normalizeEgyptianMobile(raw: string): string {
+  const digits = raw.replace(/\D/g, "");
+  if (digits.length === 12 && digits.startsWith("20")) {
+    return `0${digits.slice(2)}`;
+  }
+  return digits;
+}
+
 interface CheckoutFormProps {
   cartItems: CartItem[];
   onClearCart: () => void;
@@ -58,7 +64,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
   cartItems,
   onClearCart,
 }) => {
-  const { t, formatPrice } = useI18n();
+  const { t, language, formatPrice } = useI18n();
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [governorate, setGovernorate] = useState("");
@@ -78,17 +84,17 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
   const validate = (): FormErrors => {
     const next: FormErrors = {};
     if (fullName.trim().length < 3) {
-      next.name = "يرجى إدخال الاسم بالكامل (3 أحرف على الأقل).";
+      next.name = t.errName;
     }
-    const cleanPhone = phone.replace(/[\s\-+]/g, "");
+    const cleanPhone = normalizeEgyptianMobile(phone);
     if (!EGYPT_PHONE_REGEX.test(cleanPhone)) {
-      next.phone = "يرجى إدخال رقم موبايل مصري صحيح (11 رقماً يبدأ بـ 010 أو 011 أو 012 أو 015).";
+      next.phone = t.errPhone;
     }
     if (!governorate) {
-      next.governorate = "يرجى اختيار المحافظة.";
+      next.governorate = t.errGov;
     }
     if (address.trim().length < 8) {
-      next.address = "يرجى إدخال عنوان التوصيل بالتفصيل.";
+      next.address = t.errAddress;
     }
     return next;
   };
@@ -99,7 +105,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
     setErrors(validation);
     if (Object.keys(validation).length > 0) return;
 
-    const cleanPhone = phone.replace(/[\s\-+]/g, "");
+    const cleanPhone = normalizeEgyptianMobile(phone);
     const ref = `AQ-${Date.now().toString().slice(-6)}`;
     const message = buildWhatsAppOrderMessage(
       cartItems.map((i) => ({
@@ -131,34 +137,48 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
       setCopied(true);
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
-      setCopied(false);
+      try {
+        const textarea = document.createElement("textarea");
+        textarea.value = orderSummaryText;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 2000);
+      } catch {
+        setCopied(false);
+      }
     }
   };
 
   if (orderSummaryText && orderRef) {
-    const whatsappHref = STORE_WHATSAPP_NUMBER
-      ? `https://wa.me/${STORE_WHATSAPP_NUMBER}?text=${encodeURIComponent(orderSummaryText)}`
-      : null;
+    const whatsappHref = buildWhatsAppUrl(orderSummaryText);
 
     return (
-      <div className="rounded-3xl border border-emerald-700/60 bg-[#0b1019] p-6 sm:p-8 max-w-2xl mx-auto space-y-6 text-right">
-        <div className="flex items-center gap-3 text-emerald-400">
-          <CheckCircle className="w-8 h-8 shrink-0" aria-hidden="true" />
+      <div className="rounded-[20px] border border-ok/40 bg-surface p-6 sm:p-8 max-w-2xl mx-auto space-y-6 text-start card-shadow">
+        <div className="flex items-center gap-3">
+          <div className="w-12 h-12 rounded-full bg-ok text-on-ok flex items-center justify-center shrink-0">
+            <CheckCircle className="w-6 h-6" strokeWidth={2} aria-hidden="true" />
+          </div>
           <div>
-            <h2 className="text-xl font-extrabold text-white">
-              تم تجهيز ملخص طلبك بنجاح
+            <h2 className="text-[20px] font-extrabold text-ink">
+              {t.orderReadyTitle}
             </h2>
-            <p className="text-sm text-slate-300 mt-0.5">
-              رقم المرجع: <span className="font-mono font-bold text-[#f59e0b]">{orderRef}</span>
+            <p className="text-[13.5px] text-muted mt-0.5">
+              {t.orderRefLabel}:{" "}
+              <span className="font-bold text-brand-text tabular-nums">{orderRef}</span>
             </p>
           </div>
         </div>
 
-        <p className="text-sm text-slate-200 leading-relaxed">
-          المتجر يعمل حالياً بوضع الكتالوج المباشر بدون قاعدة بيانات على الخادم. انسخ تفاصيل الطلب التالية لإرسالها وتأكيد الشحن والدفع عند الاستلام.
+        <p className="text-[14.5px] text-muted leading-relaxed">
+          {whatsappHref ? t.orderReadyWhatsappSub : t.orderReadyCopySub}
         </p>
 
-        <pre className="p-4 rounded-2xl bg-slate-950 border border-slate-800 text-slate-100 text-sm whitespace-pre-wrap leading-relaxed font-sans overflow-x-auto">
+        <pre className="p-4 rounded-[14px] bg-surface-2 border border-line text-ink text-[13.5px] whitespace-pre-wrap leading-relaxed font-sans overflow-x-auto">
           {orderSummaryText}
         </pre>
 
@@ -168,36 +188,33 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 min-w-[200px] py-3 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#070b12] text-sm font-bold flex items-center justify-center gap-2 transition"
+              className="flex-1 min-w-[200px] min-h-[46px] px-5 rounded-[11px] bg-ok hover:opacity-95 text-on-ok text-[14px] font-bold flex items-center justify-center gap-2 transition-opacity"
             >
-              <MessageCircle className="w-4 h-4" aria-hidden="true" />
-              <span>إرسال الطلب عبر واتساب</span>
+              <MessageCircle className="w-[18px] h-[18px]" strokeWidth={1.8} aria-hidden="true" />
+              <span>{t.sendWhatsAppBtn}</span>
             </a>
           )}
 
           <button
             type="button"
             onClick={handleCopySummary}
-            className="flex-1 min-w-[180px] py-3 px-5 rounded-xl bg-[#f59e0b] hover:bg-amber-400 text-[#070b12] text-sm font-bold flex items-center justify-center gap-2 transition cursor-pointer"
+            className={`flex-1 min-w-[180px] min-h-[46px] px-5 rounded-[11px] text-[14px] font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+              whatsappHref
+                ? "bg-surface-2 border border-line-strong hover:border-brand text-ink"
+                : "bg-brand hover:bg-brand-600 text-on-brand"
+            }`}
           >
-            <Copy className="w-4 h-4" aria-hidden="true" />
-            <span>{copied ? "تم نسخ تفاصيل الطلب" : "نسخ تفاصيل الطلب"}</span>
+            <Copy className="w-[18px] h-[18px]" strokeWidth={1.7} aria-hidden="true" />
+            <span>{copied ? t.copiedSummaryBtn : t.copySummaryBtn}</span>
           </button>
 
           <Link
             to="/"
-            className="py-3 px-5 rounded-xl bg-slate-900 border border-slate-700 hover:border-slate-500 text-slate-100 text-sm font-semibold text-center transition"
+            className="min-h-[46px] px-5 rounded-[11px] bg-surface-2 border border-line-strong hover:border-brand text-ink text-[14px] font-bold inline-flex items-center justify-center transition-colors"
           >
             {t.goHome}
           </Link>
         </div>
-
-        {!whatsappHref && (
-          <p className="text-xs text-amber-300 bg-amber-950/30 border border-amber-800/50 rounded-xl p-3">
-            ملاحظة للمالك: أضف رقم واتساب المتجر الرسمي في متغير البيئة{" "}
-            <span className="font-mono">VITE_STORE_WHATSAPP</span> لتفعيل زر الإرسال المباشر عبر واتساب.
-          </p>
-        )}
       </div>
     );
   }
@@ -206,22 +223,20 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
     <form
       onSubmit={handleSubmit}
       noValidate
-      className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
+      className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
     >
       {/* Customer Details */}
-      <div className="lg:col-span-7 rounded-3xl border border-slate-800 bg-[#0b1019] p-6 sm:p-8 space-y-5">
-        <div className="pb-4 border-b border-slate-800">
-          <h2 className="text-lg font-extrabold text-white">
+      <div className="lg:col-span-7 rounded-[14px] border border-line bg-surface p-5 sm:p-7 space-y-5 card-shadow text-start">
+        <div className="pb-4 border-b border-line">
+          <h2 className="text-[18px] font-extrabold text-ink">
             {t.shippingAddress}
           </h2>
-          <p className="text-sm text-slate-300 mt-1">
-            طريقة الدفع المتاحة حالياً: الدفع عند الاستلام فقط.
-          </p>
+          <p className="text-[13.5px] text-muted mt-1">{t.codNotice}</p>
         </div>
 
         {/* Full Name */}
         <div className="space-y-1.5">
-          <label htmlFor="checkout-name" className="block text-sm font-bold text-slate-100">
+          <label htmlFor="checkout-name" className="block text-[13.5px] font-bold text-ink">
             {t.fullName}
           </label>
           <input
@@ -235,11 +250,11 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
             }}
             aria-invalid={!!errors.name}
             aria-describedby={errors.name ? "checkout-name-err" : undefined}
-            placeholder="مثال: أحمد محمد علي"
-            className="w-full bg-slate-950 px-4 py-3 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:outline-none focus:border-[#f59e0b]"
+            placeholder={t.fullNamePlaceholder}
+            className="w-full min-h-[46px] bg-surface-2 px-4 border border-line-strong rounded-[11px] text-[14px] text-ink placeholder:text-muted focus:outline-none focus:border-brand focus:bg-surface"
           />
           {errors.name && (
-            <p id="checkout-name-err" className="text-xs text-red-300 font-semibold">
+            <p id="checkout-name-err" role="alert" className="text-[12.5px] text-danger font-semibold">
               {errors.name}
             </p>
           )}
@@ -247,7 +262,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
 
         {/* Egyptian Phone */}
         <div className="space-y-1.5">
-          <label htmlFor="checkout-phone" className="block text-sm font-bold text-slate-100">
+          <label htmlFor="checkout-phone" className="block text-[13.5px] font-bold text-ink">
             {t.phone}
           </label>
           <input
@@ -264,10 +279,10 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
             aria-invalid={!!errors.phone}
             aria-describedby={errors.phone ? "checkout-phone-err" : undefined}
             placeholder="01012345678"
-            className="w-full bg-slate-950 px-4 py-3 border border-slate-700 rounded-xl text-sm font-mono text-white placeholder-slate-400 text-right focus:outline-none focus:border-[#f59e0b]"
+            className="w-full min-h-[46px] bg-surface-2 px-4 border border-line-strong rounded-[11px] text-[14px] tabular-nums text-ink placeholder:text-muted text-start focus:outline-none focus:border-brand focus:bg-surface"
           />
           {errors.phone && (
-            <p id="checkout-phone-err" className="text-xs text-red-300 font-semibold">
+            <p id="checkout-phone-err" role="alert" className="text-[12.5px] text-danger font-semibold">
               {errors.phone}
             </p>
           )}
@@ -275,7 +290,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
 
         {/* Governorate */}
         <div className="space-y-1.5">
-          <label htmlFor="checkout-gov" className="block text-sm font-bold text-slate-100">
+          <label htmlFor="checkout-gov" className="block text-[13.5px] font-bold text-ink">
             {t.governorate}
           </label>
           <select
@@ -288,9 +303,9 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
             }}
             aria-invalid={!!errors.governorate}
             aria-describedby={errors.governorate ? "checkout-gov-err" : undefined}
-            className="w-full bg-slate-950 px-4 py-3 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-[#f59e0b]"
+            className="w-full min-h-[46px] bg-surface-2 px-4 border border-line-strong rounded-[11px] text-[14px] text-ink focus:outline-none focus:border-brand focus:bg-surface"
           >
-            <option value="">اختر المحافظة</option>
+            <option value="">{t.selectGovernorate}</option>
             {EGYPT_GOVERNORATES.map((gov) => (
               <option key={gov} value={gov}>
                 {gov}
@@ -298,7 +313,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
             ))}
           </select>
           {errors.governorate && (
-            <p id="checkout-gov-err" className="text-xs text-red-300 font-semibold">
+            <p id="checkout-gov-err" role="alert" className="text-[12.5px] text-danger font-semibold">
               {errors.governorate}
             </p>
           )}
@@ -306,7 +321,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
 
         {/* Detailed Address */}
         <div className="space-y-1.5">
-          <label htmlFor="checkout-address" className="block text-sm font-bold text-slate-100">
+          <label htmlFor="checkout-address" className="block text-[13.5px] font-bold text-ink">
             {t.address}
           </label>
           <input
@@ -321,11 +336,11 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
             }}
             aria-invalid={!!errors.address}
             aria-describedby={errors.address ? "checkout-address-err" : undefined}
-            placeholder="الشارع، رقم المبنى، الدور، علامة مميزة"
-            className="w-full bg-slate-950 px-4 py-3 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:outline-none focus:border-[#f59e0b]"
+            placeholder={t.addressPlaceholder}
+            className="w-full min-h-[46px] bg-surface-2 px-4 border border-line-strong rounded-[11px] text-[14px] text-ink placeholder:text-muted focus:outline-none focus:border-brand focus:bg-surface"
           />
           {errors.address && (
-            <p id="checkout-address-err" className="text-xs text-red-300 font-semibold">
+            <p id="checkout-address-err" role="alert" className="text-[12.5px] text-danger font-semibold">
               {errors.address}
             </p>
           )}
@@ -333,7 +348,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
 
         {/* Notes */}
         <div className="space-y-1.5">
-          <label htmlFor="checkout-notes" className="block text-sm font-bold text-slate-100">
+          <label htmlFor="checkout-notes" className="block text-[13.5px] font-bold text-ink">
             {t.notes}
           </label>
           <textarea
@@ -341,73 +356,81 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
             rows={3}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="وقت مناسب للتواصل أو أي تفاصيل أخرى"
-            className="w-full bg-slate-950 px-4 py-3 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-400 focus:outline-none focus:border-[#f59e0b] resize-none"
+            placeholder={t.notesPlaceholder}
+            className="w-full bg-surface-2 px-4 py-3 border border-line-strong rounded-[11px] text-[14px] text-ink placeholder:text-muted focus:outline-none focus:border-brand focus:bg-surface resize-none"
           />
         </div>
       </div>
 
       {/* Summary */}
-      <aside className="lg:col-span-5 rounded-3xl border border-slate-800 bg-[#0b1019] p-6 space-y-5">
-        <h2 className="text-lg font-extrabold text-white pb-3 border-b border-slate-800">
-          ملخص الطلب
+      <aside className="lg:col-span-5 rounded-[14px] border border-line bg-surface p-5 sm:p-6 space-y-5 card-shadow text-start">
+        <h2 className="text-[18px] font-extrabold text-ink pb-3 border-b border-line">
+          {t.orderSummary}
         </h2>
 
-        <ul className="space-y-3 max-h-72 overflow-y-auto pl-1">
-          {cartItems.map((item) => (
-            <li
-              key={`${item.product.id}-${item.selectedColor || ""}-${item.selectedSize || ""}`}
-              className="flex items-center gap-3"
-            >
-              <SafeImage
-                src={item.product.image}
-                alt={item.product.nameAr}
-                width={52}
-                height={52}
-                className="w-13 h-13 rounded-lg object-cover border border-slate-800 shrink-0"
-              />
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-bold text-white truncate">
-                  {item.product.nameAr}
-                </p>
-                <p className="text-xs text-slate-300">
-                  الكمية: <span className="font-mono">{item.quantity}</span>
-                  {item.selectedColor ? ` · ${item.selectedColor}` : ""}
-                  {item.selectedSize ? ` · ${item.selectedSize}` : ""}
-                </p>
-              </div>
-              <span className="text-sm font-mono font-bold text-[#f59e0b] shrink-0">
-                {formatPrice(item.product.price * item.quantity)}
-              </span>
-            </li>
-          ))}
+        <ul className="space-y-3 max-h-72 overflow-y-auto pe-1">
+          {cartItems.map((item) => {
+            const title =
+              language === "ar" ? item.product.nameAr : item.product.nameEn;
+            return (
+              <li
+                key={`${item.product.id}-${item.selectedColor || ""}-${item.selectedSize || ""}`}
+                className="flex items-center gap-3"
+              >
+                <SafeImage
+                  src={item.product.image}
+                  alt={title}
+                  width={56}
+                  height={56}
+                  className="w-14 h-14 rounded-[10px] object-cover bg-surface-3 border border-line shrink-0"
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="text-[13.5px] font-bold text-ink truncate">
+                    {title}
+                  </p>
+                  <p className="text-[12px] text-muted">
+                    {t.quantity}: <span className="tabular-nums">{item.quantity}</span>
+                    {item.selectedColor ? ` · ${item.selectedColor}` : ""}
+                    {item.selectedSize ? ` · ${item.selectedSize}` : ""}
+                  </p>
+                </div>
+                <span className="text-[13.5px] font-bold text-ink shrink-0 tabular-nums">
+                  {formatPrice(item.product.price * item.quantity)}
+                </span>
+              </li>
+            );
+          })}
         </ul>
 
-        <div className="pt-4 border-t border-slate-800 space-y-2 text-sm">
-          <div className="flex justify-between text-slate-200">
+        <div className="pt-4 border-t border-line space-y-2 text-[14px]">
+          <div className="flex justify-between text-muted">
             <span>{t.subtotal}</span>
-            <span className="font-mono font-bold">{formatPrice(subtotal)}</span>
+            <span className="font-bold text-ink tabular-nums">
+              {formatPrice(subtotal)}
+            </span>
           </div>
-          <div className="flex justify-between text-slate-200">
+          <div className="flex justify-between text-muted">
             <span>{t.shipping}</span>
-            <span className="text-xs text-slate-300">{t.shippingTbd}</span>
+            <span className="text-[12.5px] text-muted">{t.shippingTbd}</span>
           </div>
-          <div className="flex justify-between text-base font-extrabold text-white pt-2 border-t border-slate-800">
+          <div className="flex justify-between text-[16px] font-extrabold text-ink pt-2 border-t border-line">
             <span>{t.total}</span>
-            <span className="font-mono text-[#f59e0b]">{formatPrice(subtotal)}</span>
+            <span className="text-brand-text tabular-nums">
+              {formatPrice(subtotal)}
+            </span>
           </div>
         </div>
 
         <button
           type="submit"
-          className="w-full py-3.5 rounded-xl bg-[#f59e0b] hover:bg-amber-400 text-[#070b12] text-sm font-bold transition flex items-center justify-center gap-2 cursor-pointer"
+          className="w-full min-h-[48px] rounded-[11px] bg-brand hover:bg-brand-600 text-on-brand text-[14.5px] font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer"
         >
-          <ShieldCheck className="w-4 h-4" aria-hidden="true" />
+          <ShieldCheck className="w-[18px] h-[18px]" strokeWidth={1.8} aria-hidden="true" />
           <span>{t.confirmOrder}</span>
         </button>
 
-        <p className="text-xs text-slate-300 text-center leading-relaxed">
-          لا نطلب أي بيانات بطاقة بنكية. يتم تأكيد الطلب والدفع نقداً عند الاستلام.
+        <p className="text-[12.5px] text-muted text-center leading-relaxed">
+          {t.noCardNotice}
         </p>
       </aside>
     </form>

@@ -2,65 +2,65 @@ import React, { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useI18n } from "../utils/i18n";
 import { CATEGORIES } from "../data/products";
+import { STORE_CONTACT } from "../config/store";
 import { Product } from "../types/store";
 import { SafeImage } from "./SafeImage";
-import { AlQaedAnimatedLogo } from "./AlQaedAnimatedLogo";
+import { AlQaedLogo } from "./AlQaedLogo";
 import {
-  ShoppingBag,
+  ShoppingCart,
   Search,
-  Menu,
-  X,
-  Laptop,
-  Shirt,
-  Watch,
-  Package,
+  Heart,
+  Sun,
+  Moon,
+  Globe,
+  Flame,
   LayoutGrid,
+  MessageCircle,
+  Mail,
 } from "lucide-react";
 
 interface HeaderProps {
   onCartClick: () => void;
+  onWishlistClick: () => void;
   cartCount: number;
-  activeTheme: string;
-  onChangeTheme: (theme: string) => void;
+  wishlistCount: number;
+  theme: "light" | "dark";
+  onToggleTheme: () => void;
   searchQuery: string;
   onSearchChange: (q: string) => void;
+  searchCategory: string;
+  onSearchCategoryChange: (catSlug: string) => void;
   products: Product[];
 }
 
-const THEMES = [
-  { id: "gold", color: "bg-amber-400", label: "الذهبي الملكي" },
-  { id: "emerald", color: "bg-emerald-400", label: "الزمردي" },
-  { id: "sapphire", color: "bg-blue-400", label: "الياقوت الأزرق" },
-  { id: "ruby", color: "bg-red-400", label: "الياقوت الأحمر" },
-];
-
 export const Header: React.FC<HeaderProps> = ({
   onCartClick,
+  onWishlistClick,
   cartCount,
-  activeTheme,
-  onChangeTheme,
+  wishlistCount,
+  theme,
+  onToggleTheme,
   searchQuery,
   onSearchChange,
+  searchCategory,
+  onSearchCategoryChange,
   products,
 }) => {
-  const { t, formatPrice } = useI18n();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [searchDropdownOpen, setSearchDropdownOpen] = useState(false);
+  const { t, language, toggleLanguage, formatPrice } = useI18n();
+  const [dropdownOpen, setDropdownOpen] = useState(false);
   const searchWrapRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Close search dropdown on outside click or Escape
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
       if (searchWrapRef.current && !searchWrapRef.current.contains(e.target as Node)) {
-        setSearchDropdownOpen(false);
+        setDropdownOpen(false);
       }
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        setSearchDropdownOpen(false);
-        setMobileMenuOpen(false);
+        setDropdownOpen(false);
       }
     };
     document.addEventListener("mousedown", onDocClick);
@@ -71,303 +71,327 @@ export const Header: React.FC<HeaderProps> = ({
     };
   }, []);
 
-  // Close mobile menu on route change
   useEffect(() => {
-    setMobileMenuOpen(false);
-    setSearchDropdownOpen(false);
+    setDropdownOpen(false);
   }, [location.pathname]);
-
-  const categoryIcon = (slug: string) => {
-    switch (slug) {
-      case "electronics":
-        return Laptop;
-      case "fashion":
-        return Shirt;
-      case "accessories":
-        return Watch;
-      default:
-        return Package;
-    }
-  };
 
   const trimmed = searchQuery.trim().toLowerCase();
   const matchedProducts = trimmed
     ? products
-        .filter(
-          (p) =>
-            p.status !== "hidden" &&
-            (p.nameAr.toLowerCase().includes(trimmed) ||
-              p.nameEn.toLowerCase().includes(trimmed) ||
-              p.descriptionAr.toLowerCase().includes(trimmed))
-        )
+        .filter((p) => {
+          if (p.status === "hidden") return false;
+          if (searchCategory !== "all" && p.categorySlug !== searchCategory) return false;
+          return (
+            p.nameAr.toLowerCase().includes(trimmed) ||
+            p.nameEn.toLowerCase().includes(trimmed) ||
+            p.descriptionAr.toLowerCase().includes(trimmed) ||
+            p.descriptionEn.toLowerCase().includes(trimmed)
+          );
+        })
         .slice(0, 5)
     : [];
 
-  return (
-    <header className="sticky top-0 z-40 w-full bg-[#070b12]/95 backdrop-blur-xl border-b border-slate-800/80 shadow-lg">
-      {/* Main Bar */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-        {/* Brand Logo */}
-        <Link
-          to="/"
-          className="flex items-center gap-2.5 shrink-0 group rounded-xl"
-          aria-label="القائد ستور — الصفحة الرئيسية"
-        >
-          <AlQaedAnimatedLogo size={42} />
-          <div className="flex flex-col leading-tight">
-            <span className="text-base sm:text-lg font-extrabold text-amber-400 tracking-wide">
-              القائد ستور
-            </span>
-            <span className="text-xs text-slate-300 font-medium">
-              جودة مختارة بعناية
-            </span>
-          </div>
-        </Link>
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setDropdownOpen(false);
+    const targetPath = searchCategory !== "all" ? `/category/${searchCategory}` : "/";
+    if (location.pathname !== targetPath) {
+      navigate(targetPath);
+    }
+    window.setTimeout(() => {
+      document.getElementById("catalog-section")?.scrollIntoView({ behavior: "smooth" });
+    }, 60);
+  };
 
-        {/* Desktop Category Nav */}
-        <nav aria-label="الأقسام الرئيسية" className="hidden lg:flex items-center gap-1">
+  const categoryName = (cat: (typeof CATEGORIES)[number]) =>
+    language === "ar" ? cat.labelAr : cat.labelEn;
+
+  const isDark = theme === "dark";
+
+  return (
+    <>
+      {/* 1. Utility Bar (36px, brand background) */}
+      <div className="bg-brand text-on-brand text-[12.5px] font-semibold">
+        <div className="store-container h-9 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2 sm:gap-3 truncate">
+            <span className="whitespace-nowrap">{t.utilityDelivery}</span>
+            <span className="hidden sm:inline opacity-60" aria-hidden="true">
+              ·
+            </span>
+            <span className="hidden sm:inline whitespace-nowrap">{t.utilityCod}</span>
+            <span className="hidden sm:inline opacity-60" aria-hidden="true">
+              ·
+            </span>
+            <span className="hidden sm:inline whitespace-nowrap">{t.utilityNoAccount}</span>
+          </div>
+
+          <div className="flex items-center gap-3 shrink-0">
+            <Link
+              to="/#deals-section"
+              className="whitespace-nowrap underline-offset-4 hover:underline"
+            >
+              {t.utilityDeals}
+            </Link>
+            {STORE_CONTACT.hasAnyContact && (
+              <>
+                <span className="opacity-60" aria-hidden="true">
+                  ·
+                </span>
+                <a
+                  href={STORE_CONTACT.whatsappHref || STORE_CONTACT.mailtoHref || "#contact-section"}
+                  target={STORE_CONTACT.whatsappHref ? "_blank" : undefined}
+                  rel={STORE_CONTACT.whatsappHref ? "noopener noreferrer" : undefined}
+                  className="inline-flex items-center gap-1 whitespace-nowrap underline-offset-4 hover:underline"
+                >
+                  {STORE_CONTACT.whatsappHref ? (
+                    <MessageCircle className="w-3.5 h-3.5" strokeWidth={1.7} aria-hidden="true" />
+                  ) : (
+                    <Mail className="w-3.5 h-3.5" strokeWidth={1.7} aria-hidden="true" />
+                  )}
+                  <span>{t.contact}</span>
+                </a>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* 2. Sticky Header */}
+      <header className="sticky top-0 z-40 bg-surface border-b border-line">
+        <div className="store-container py-3 min-[900px]:py-0 min-[900px]:min-h-[88px] flex flex-col min-[900px]:flex-row min-[900px]:items-center justify-between gap-3 min-[900px]:gap-6">
+          {/* Row 1 on mobile: Logo + Action icons */}
+          <div className="flex items-center justify-between gap-3 min-[900px]:contents">
+            {/* Brand Logo */}
+            <Link
+              to="/"
+              className="flex items-center gap-2.5 shrink-0 rounded-[11px] min-h-[44px] order-1"
+              aria-label={`${t.appName} — ${t.home}`}
+            >
+              <AlQaedLogo size={42} />
+              <div className="flex flex-col leading-tight">
+                <span className="text-[18px] font-extrabold text-ink whitespace-nowrap">
+                  {t.appName}
+                </span>
+                <span className="text-[11.5px] text-muted hidden sm:block whitespace-nowrap">
+                  {t.tagline}
+                </span>
+              </div>
+            </Link>
+
+            {/* Action Icons */}
+            <div className="flex items-center gap-1 sm:gap-1.5 shrink-0 order-2 min-[900px]:order-3">
+              {/* Theme Toggle */}
+              <button
+                type="button"
+                onClick={onToggleTheme}
+                aria-label={isDark ? t.switchToLight : t.switchToDark}
+                aria-pressed={isDark}
+                title={isDark ? t.switchToLight : t.switchToDark}
+                className="min-w-[44px] min-h-[44px] rounded-[11px] border border-line bg-surface-2 text-ink hover:border-brand hover:text-brand-text flex items-center justify-center transition-colors cursor-pointer"
+              >
+                {isDark ? (
+                  <Sun className="w-5 h-5" strokeWidth={1.7} aria-hidden="true" />
+                ) : (
+                  <Moon className="w-5 h-5" strokeWidth={1.7} aria-hidden="true" />
+                )}
+              </button>
+
+              {/* Language Toggle (AR / EN) */}
+              <button
+                type="button"
+                onClick={toggleLanguage}
+                aria-label={
+                  language === "ar" ? "Switch language to English" : "تغيير اللغة إلى العربية"
+                }
+                className="min-w-[44px] min-h-[44px] px-2.5 rounded-[11px] border border-line bg-surface-2 text-ink hover:border-brand hover:text-brand-text flex items-center justify-center gap-1 text-[12.5px] font-bold transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <Globe className="w-4 h-4 hidden sm:block" strokeWidth={1.7} aria-hidden="true" />
+                <span>{t.switchLangLabel}</span>
+              </button>
+
+              {/* Wishlist */}
+              <button
+                type="button"
+                onClick={onWishlistClick}
+                aria-label={`${t.openWishlistLabel} (${wishlistCount})`}
+                className="relative min-w-[44px] min-h-[44px] rounded-[11px] border border-line bg-surface-2 text-ink hover:border-brand hover:text-brand-text flex items-center justify-center transition-colors cursor-pointer"
+              >
+                <Heart className="w-5 h-5" strokeWidth={1.7} aria-hidden="true" />
+                {wishlistCount > 0 && (
+                  <span className="absolute -top-1 end-0 min-w-[19px] h-[19px] px-1 rounded-full bg-brand text-on-brand text-[11px] font-bold flex items-center justify-center tabular-nums">
+                    {wishlistCount}
+                  </span>
+                )}
+              </button>
+
+              {/* Cart */}
+              <button
+                type="button"
+                onClick={onCartClick}
+                aria-label={`${t.openCartLabel} (${cartCount})`}
+                className="relative min-w-[44px] min-h-[44px] px-3 rounded-[11px] border border-brand bg-brand text-on-brand hover:bg-brand-600 flex items-center justify-center gap-2 text-[13.5px] font-bold transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <ShoppingCart className="w-5 h-5" strokeWidth={1.7} aria-hidden="true" />
+                <span className="hidden sm:inline">{t.cart}</span>
+                <span
+                  aria-live="polite"
+                  className="min-w-[22px] h-[22px] px-1.5 rounded-full bg-surface text-ink text-[12px] font-extrabold flex items-center justify-center tabular-nums"
+                >
+                  {cartCount}
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* Central Search Bar (Row 2 on <900px, middle flex-1 on >=900px) */}
+          <div className="relative flex-1 min-w-0 order-3 min-[900px]:order-2" ref={searchWrapRef}>
+            <form
+              onSubmit={handleSearchSubmit}
+              className="flex items-stretch h-[46px] rounded-[11px] border border-line-strong bg-surface-2 focus-within:border-brand focus-within:bg-surface transition-colors overflow-hidden"
+            >
+              <label htmlFor="header-search-category" className="sr-only">
+                {t.allCategories}
+              </label>
+              <select
+                id="header-search-category"
+                value={searchCategory}
+                onChange={(e) => onSearchCategoryChange(e.target.value)}
+                className="hidden sm:block bg-transparent text-ink text-[13px] font-semibold ps-3 pe-2 border-e border-line focus:outline-none cursor-pointer max-w-[165px]"
+              >
+                <option value="all">{t.allCategories}</option>
+                {CATEGORIES.map((cat) => (
+                  <option key={cat.slug} value={cat.slug}>
+                    {categoryName(cat)}
+                  </option>
+                ))}
+              </select>
+
+              <label htmlFor="store-search-input" className="sr-only">
+                {t.searchLabel}
+              </label>
+              <input
+                id="store-search-input"
+                type="search"
+                value={searchQuery}
+                onChange={(e) => {
+                  onSearchChange(e.target.value);
+                  setDropdownOpen(true);
+                }}
+                onFocus={() => setDropdownOpen(true)}
+                placeholder={t.searchPlaceholder}
+                className="flex-1 min-w-0 bg-transparent px-3.5 text-[14px] text-ink placeholder:text-muted focus:outline-none"
+              />
+
+              <button
+                type="submit"
+                aria-label={t.searchBtn}
+                className="min-w-[46px] min-h-[44px] px-4 bg-brand hover:bg-brand-600 text-on-brand flex items-center justify-center gap-1.5 text-[13.5px] font-bold transition-colors cursor-pointer shrink-0"
+              >
+                <Search className="w-[18px] h-[18px]" strokeWidth={1.9} aria-hidden="true" />
+                <span className="hidden xl:inline">{t.searchBtn}</span>
+              </button>
+            </form>
+
+            {dropdownOpen && trimmed.length > 0 && (
+              <div
+                role="region"
+                aria-label={t.searchLabel}
+                className="absolute top-full inset-x-0 mt-1.5 p-2.5 bg-surface border border-line rounded-[14px] card-shadow z-50 max-h-80 overflow-y-auto"
+              >
+                {matchedProducts.length > 0 ? (
+                  <ul className="space-y-1">
+                    {matchedProducts.map((p) => {
+                      const title = language === "ar" ? p.nameAr : p.nameEn;
+                      return (
+                        <li key={p.id}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setDropdownOpen(false);
+                              navigate(`/product/${p.slug}`);
+                            }}
+                            className="w-full min-h-[48px] flex items-center gap-3 p-2 rounded-[11px] hover:bg-surface-2 transition-colors text-start cursor-pointer"
+                          >
+                            <SafeImage
+                              src={p.image}
+                              alt={title}
+                              width={44}
+                              height={44}
+                              className="w-11 h-11 rounded-[8px] object-cover bg-surface-3 border border-line shrink-0"
+                            />
+                            <div className="min-w-0 flex-1">
+                              <p className="text-[14px] font-bold text-ink truncate">
+                                {title}
+                              </p>
+                              <p className="text-[12.5px] font-bold text-brand-text tabular-nums">
+                                {formatPrice(p.price)}
+                              </p>
+                            </div>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                ) : (
+                  <p className="text-[14px] text-muted py-4 text-center">
+                    {t.searchNoResults}
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* 3. Category Bar (52px, horizontally scrollable on mobile) */}
+      <nav
+        aria-label={t.allCategories}
+        className="bg-surface border-b border-line"
+      >
+        <div className="store-container h-[52px] flex items-center gap-2 overflow-x-auto no-scrollbar">
           <Link
             to="/"
-            className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold transition ${
+            className={`min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-[9px] text-[13.5px] font-bold whitespace-nowrap shrink-0 transition-colors ${
               location.pathname === "/"
-                ? "bg-[#f59e0b]/15 text-[#f59e0b] border border-[#f59e0b]/30"
-                : "text-slate-200 hover:text-white hover:bg-slate-900"
+                ? "bg-brand-50 text-brand-text"
+                : "text-ink hover:text-brand-text hover:bg-surface-2"
             }`}
           >
-            <LayoutGrid className="w-4 h-4" aria-hidden="true" />
-            <span>الرئيسية</span>
+            <LayoutGrid className="w-[18px] h-[18px]" strokeWidth={1.7} aria-hidden="true" />
+            <span>{t.allCategories}</span>
           </Link>
 
+          <span className="h-5 w-px bg-line shrink-0" aria-hidden="true" />
+
           {CATEGORIES.map((cat) => {
-            const Icon = categoryIcon(cat.slug);
             const path = `/category/${cat.slug}`;
             const isActive = location.pathname === path;
             return (
               <Link
                 key={cat.slug}
                 to={path}
-                className={`flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-semibold transition ${
+                className={`min-h-[44px] inline-flex items-center px-3 rounded-[9px] text-[13.5px] font-semibold whitespace-nowrap shrink-0 transition-colors ${
                   isActive
-                    ? "bg-[#f59e0b]/15 text-[#f59e0b] border border-[#f59e0b]/30"
-                    : "text-slate-200 hover:text-white hover:bg-slate-900"
+                    ? "bg-brand-50 text-brand-text font-bold"
+                    : "text-ink hover:text-brand-text hover:bg-surface-2"
                 }`}
               >
-                <Icon className="w-4 h-4" aria-hidden="true" />
-                <span>{cat.labelAr}</span>
+                {categoryName(cat)}
               </Link>
             );
           })}
-        </nav>
 
-        {/* Actions */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          {/* Theme Switcher */}
-          <div
-            className="hidden sm:flex items-center gap-1.5 bg-slate-950 border border-slate-800 px-2.5 py-2 rounded-lg"
-            role="group"
-            aria-label="اختيار لون المظهر"
+          <span className="h-5 w-px bg-line shrink-0 ms-auto" aria-hidden="true" />
+
+          <Link
+            to="/#deals-section"
+            className="min-h-[44px] inline-flex items-center gap-1.5 px-3 rounded-[9px] text-[13.5px] font-bold text-sale hover:bg-surface-2 whitespace-nowrap shrink-0 transition-colors"
           >
-            {THEMES.map((th) => (
-              <button
-                key={th.id}
-                type="button"
-                onClick={() => onChangeTheme(th.id)}
-                title={th.label}
-                aria-label={`تغيير المظهر إلى ${th.label}`}
-                aria-pressed={activeTheme === th.id}
-                className={`w-3.5 h-3.5 rounded-full ${th.color} cursor-pointer transition ${
-                  activeTheme === th.id
-                    ? "ring-2 ring-white scale-110"
-                    : "opacity-65 hover:opacity-100"
-                }`}
-              />
-            ))}
-          </div>
-
-          {/* Real Working Cart Button */}
-          <button
-            type="button"
-            onClick={onCartClick}
-            className="relative flex items-center gap-2 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-100 hover:border-[#f59e0b] hover:text-[#f59e0b] transition text-sm font-bold cursor-pointer"
-            aria-label={`فتح سلة التسوق (${cartCount} منتج)`}
-          >
-            <ShoppingBag className="w-4 h-4" aria-hidden="true" />
-            <span className="hidden sm:inline">{t.cart}</span>
-            <span
-              className={`min-w-5 h-5 px-1.5 rounded-full text-xs font-mono font-bold flex items-center justify-center ${
-                cartCount > 0
-                  ? "bg-[#f59e0b] text-[#070b12]"
-                  : "bg-slate-800 text-slate-200"
-              }`}
-            >
-              {cartCount}
-            </span>
-          </button>
-
-          {/* Mobile Menu Toggle */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((v) => !v)}
-            className="p-2 lg:hidden rounded-xl bg-slate-900 border border-slate-700 text-slate-100 hover:border-[#f59e0b] transition cursor-pointer"
-            aria-label={mobileMenuOpen ? "إغلاق القائمة" : "فتح القائمة"}
-            aria-expanded={mobileMenuOpen}
-            aria-controls="mobile-nav-drawer"
-          >
-            {mobileMenuOpen ? (
-              <X className="w-5 h-5" aria-hidden="true" />
-            ) : (
-              <Menu className="w-5 h-5" aria-hidden="true" />
-            )}
-          </button>
+            <Flame className="w-[18px] h-[18px]" strokeWidth={1.8} aria-hidden="true" />
+            <span>{t.todayDeals}</span>
+          </Link>
         </div>
-      </div>
-
-      {/* Search Row */}
-      <div className="w-full bg-[#05080c]/70 border-t border-slate-800/70 px-4 sm:px-6 py-2.5">
-        <div className="max-w-xl mx-auto relative" ref={searchWrapRef}>
-          <label htmlFor="store-search-input" className="sr-only">
-            ابحث عن منتج
-          </label>
-          <input
-            id="store-search-input"
-            type="search"
-            placeholder={t.searchPlaceholder}
-            value={searchQuery}
-            onChange={(e) => {
-              onSearchChange(e.target.value);
-              setSearchDropdownOpen(true);
-            }}
-            onFocus={() => setSearchDropdownOpen(true)}
-            className="w-full bg-slate-950 pr-11 pl-4 py-2.5 text-sm border border-slate-700 rounded-xl text-slate-100 placeholder-slate-400 focus:outline-none focus:border-[#f59e0b] transition"
-          />
-          <Search
-            className="w-4 h-4 text-slate-300 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-            aria-hidden="true"
-          />
-
-          {searchDropdownOpen && trimmed.length > 0 && (
-            <div
-              className="absolute top-full left-0 right-0 mt-2 p-3 bg-slate-950 border border-slate-700 rounded-2xl shadow-2xl z-50 max-h-80 overflow-y-auto"
-              role="region"
-              aria-label="نتائج البحث"
-            >
-              {matchedProducts.length > 0 ? (
-                <ul className="space-y-1.5">
-                  {matchedProducts.map((p) => (
-                    <li key={p.id}>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setSearchDropdownOpen(false);
-                          navigate(`/product/${p.slug}`);
-                        }}
-                        className="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-slate-900 border border-transparent hover:border-[#f59e0b]/40 transition text-right cursor-pointer"
-                      >
-                        <SafeImage
-                          src={p.image}
-                          alt={p.nameAr}
-                          width={44}
-                          height={44}
-                          className="w-11 h-11 rounded-lg object-cover shrink-0 border border-slate-800"
-                        />
-                        <div className="min-w-0 flex-1">
-                          <p className="text-sm font-bold text-slate-100 truncate">
-                            {p.nameAr}
-                          </p>
-                          <p className="text-xs font-mono font-bold text-[#f59e0b]">
-                            {formatPrice(p.price)}
-                          </p>
-                        </div>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-sm text-slate-300 py-3 text-center">
-                  لا توجد منتجات مطابقة لبحثك.
-                </p>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Mobile Navigation Drawer */}
-      {mobileMenuOpen && (
-        <div
-          id="mobile-nav-drawer"
-          className="lg:hidden border-t border-slate-800 bg-[#070b12] px-4 py-4 space-y-4 max-h-[75vh] overflow-y-auto"
-        >
-          <nav aria-label="أقسام المتجر" className="space-y-1.5">
-            <Link
-              to="/"
-              className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold ${
-                location.pathname === "/"
-                  ? "bg-[#f59e0b]/15 text-[#f59e0b] border border-[#f59e0b]/30"
-                  : "text-slate-200 hover:bg-slate-900"
-              }`}
-            >
-              <LayoutGrid className="w-4 h-4" aria-hidden="true" />
-              <span>الرئيسية</span>
-            </Link>
-
-            {CATEGORIES.map((cat) => {
-              const Icon = categoryIcon(cat.slug);
-              const path = `/category/${cat.slug}`;
-              const isActive = location.pathname === path;
-              return (
-                <Link
-                  key={cat.slug}
-                  to={path}
-                  className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold ${
-                    isActive
-                      ? "bg-[#f59e0b]/15 text-[#f59e0b] border border-[#f59e0b]/30"
-                      : "text-slate-200 hover:bg-slate-900"
-                  }`}
-                >
-                  <Icon className="w-4 h-4" aria-hidden="true" />
-                  <span>{cat.labelAr}</span>
-                </Link>
-              );
-            })}
-
-            <Link
-              to="/cart"
-              className="flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-slate-900"
-            >
-              <span className="flex items-center gap-2.5">
-                <ShoppingBag className="w-4 h-4" aria-hidden="true" />
-                <span>سلة التسوق</span>
-              </span>
-              <span className="text-xs font-mono font-bold px-2 py-0.5 rounded-full bg-[#f59e0b] text-[#070b12]">
-                {cartCount}
-              </span>
-            </Link>
-          </nav>
-
-          <div className="pt-3 border-t border-slate-800">
-            <p className="text-xs font-bold text-slate-300 mb-2">لون المظهر</p>
-            <div className="grid grid-cols-2 gap-2">
-              {THEMES.map((th) => (
-                <button
-                  key={th.id}
-                  type="button"
-                  onClick={() => onChangeTheme(th.id)}
-                  aria-pressed={activeTheme === th.id}
-                  className={`flex items-center gap-2 p-2.5 rounded-xl text-xs font-semibold border cursor-pointer transition ${
-                    activeTheme === th.id
-                      ? "bg-slate-900 border-white text-white"
-                      : "bg-slate-950 border-slate-800 text-slate-200 hover:border-slate-600"
-                  }`}
-                >
-                  <span className={`w-3 h-3 rounded-full ${th.color} shrink-0`} />
-                  <span>{th.label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-    </header>
+      </nav>
+    </>
   );
 };

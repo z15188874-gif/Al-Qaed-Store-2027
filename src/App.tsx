@@ -8,38 +8,48 @@ import {
   useLocation,
 } from "react-router-dom";
 import { LanguageProvider, useI18n } from "./utils/i18n";
-import {
-  PRODUCTS,
-  CATEGORIES,
-  getCategoryBySlug,
-} from "./data/products";
+import { setPageSeo } from "./utils/seo";
+import { PRODUCTS, CATEGORIES, getCategoryBySlug } from "./data/products";
 import { Product, CartItem } from "./types/store";
 import { Header } from "./components/Header";
 import { Hero } from "./components/Hero";
+import { DealsCountdown } from "./components/DealsCountdown";
 import { ProductCard } from "./components/ProductCard";
 import { ProductDetailModal } from "./components/ProductDetailModal";
 import { CartDrawer } from "./components/CartDrawer";
+import { WishlistDrawer } from "./components/WishlistDrawer";
 import { AboutAndSocial } from "./components/AboutAndSocial";
 import { Footer } from "./components/Footer";
+import { Toast } from "./components/Toast";
+import { SafeImage } from "./components/SafeImage";
 import { ProductPage } from "./pages/ProductPage";
 import { CartPage } from "./pages/CartPage";
 import { CheckoutPage } from "./pages/CheckoutPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import {
   SlidersHorizontal,
-  Sparkles,
   ChevronDown,
   ChevronUp,
   Search,
+  Flame,
 } from "lucide-react";
 
 const CART_STORAGE_KEY = "alqaed_cart_items";
+const WISHLIST_STORAGE_KEY = "alqaed_wishlist_ids";
 const THEME_STORAGE_KEY = "alqaed-theme";
-const VALID_THEMES = new Set(["gold", "emerald", "sapphire", "ruby"]);
-const MAX_CATALOG_PRICE = Math.max(
-  ...PRODUCTS.map((p) => p.price),
-  3500
-);
+const MAX_CATALOG_PRICE = Math.max(...PRODUCTS.map((p) => p.price), 3500);
+
+type StoreTheme = "light" | "dark";
+
+function loadTheme(): StoreTheme {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    // Explicitly map legacy themes (gold, emerald, sapphire, ruby) to light
+    return saved === "dark" ? "dark" : "light";
+  } catch {
+    return "light";
+  }
+}
 
 function loadGuestCart(): CartItem[] {
   try {
@@ -48,7 +58,6 @@ function loadGuestCart(): CartItem[] {
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
 
-    // Rehydrate strictly against the canonical static catalog
     const productMap = new Map(PRODUCTS.map((p) => [p.id, p]));
     const clean: CartItem[] = [];
     for (const entry of parsed) {
@@ -73,83 +82,142 @@ function loadGuestCart(): CartItem[] {
   }
 }
 
-function ScrollToTop() {
-  const { pathname } = useLocation();
+function loadWishlist(): string[] {
+  try {
+    const raw = localStorage.getItem(WISHLIST_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const validIds = new Set(PRODUCTS.map((p) => p.id));
+    return parsed.filter((id): id is string => typeof id === "string" && validIds.has(id));
+  } catch {
+    return [];
+  }
+}
+
+function ScrollHandler() {
+  const { pathname, hash } = useLocation();
   useEffect(() => {
+    if (hash) {
+      const id = hash.replace("#", "");
+      window.setTimeout(() => {
+        document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+      }, 60);
+      return;
+    }
     window.scrollTo({ top: 0, behavior: "auto" });
-  }, [pathname]);
+  }, [pathname, hash]);
   return null;
 }
 
-const FAQS = [
-  {
-    q: "كيف تتم عملية الطلب والدفع؟",
-    a: "أضف المنتجات التي تريدها إلى سلة التسوق ثم انتقل لصفحة إتمام الطلب وأدخل بيانات التوصيل. الدفع متاح عند الاستلام فقط دون الحاجة لإنشاء حساب أو إدخال بيانات بطاقة بنكية.",
-  },
-  {
-    q: "كيف يتم تحديد تكلفة وموعد الشحن؟",
-    a: "تكلفة الشحن وموعد التوصيل يتم تأكيدهما معك مباشرة حسب المحافظة والعنوان قبل إرسال الطلب.",
-  },
-  {
-    q: "ماذا عن سياسة الاستبدال أو الاسترجاع والضمان؟",
-    a: "يتم توضيح وتأكيد شروط الاستبدال والاسترجاع والضمان لكل منتج مباشرة عند تأكيد طلبك.",
-  },
-];
-
 interface StoreHomePageProps {
   searchQuery: string;
+  searchCategory: string;
   onClearSearch: () => void;
   onAddToCart: (p: Product) => void;
   onQuickView: (p: Product, triggerEl: HTMLButtonElement | null) => void;
+  wishlistIds: Set<string>;
+  onToggleWishlist: (p: Product) => void;
 }
 
 const StoreHomePage: React.FC<StoreHomePageProps> = ({
   searchQuery,
+  searchCategory,
   onClearSearch,
   onAddToCart,
   onQuickView,
+  wishlistIds,
+  onToggleWishlist,
 }) => {
   const { slug } = useParams<{ slug?: string }>();
-  const { t, formatPrice } = useI18n();
+  const { t, language, formatPrice } = useI18n();
   const activeCategory = slug ? getCategoryBySlug(slug) : undefined;
 
   const [sortBy, setSortBy] = useState<"default" | "low-high" | "high-low" | "rating">("default");
   const [priceRange, setPriceRange] = useState<number>(MAX_CATALOG_PRICE);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [expandedFaq, setExpandedFaq] = useState<number | null>(null);
 
   useEffect(() => {
     if (slug && !activeCategory) {
-      document.title = "القسم غير موجود | القائد ستور";
+      setPageSeo({
+        title: `${t.notFoundTitle} | ${t.appName}`,
+        description: t.notFoundSub,
+        path: `/category/${slug}`,
+        noindex: true,
+      });
       return;
     }
     if (activeCategory) {
-      document.title = `${activeCategory.labelAr} | القائد ستور`;
-      const meta = document.querySelector('meta[name="description"]');
-      if (meta) meta.setAttribute("content", activeCategory.descriptionAr);
+      setPageSeo({
+        title: `${language === "ar" ? activeCategory.labelAr : activeCategory.labelEn} | ${t.appName}`,
+        description:
+          language === "ar" ? activeCategory.descriptionAr : activeCategory.descriptionEn,
+        path: `/category/${activeCategory.slug}`,
+      });
     } else {
-      document.title = "القائد ستور | إلكترونيات وساعات وإكسسوارات وأزياء";
-      const meta = document.querySelector('meta[name="description"]');
-      if (meta) {
-        meta.setAttribute(
-          "content",
-          "تصفح تشكيلة القائد ستور من الإلكترونيات والساعات والإكسسوارات والأزياء. أضف منتجاتك للسلة واطلب بسهولة بنظام الدفع عند الاستلام."
-        );
-      }
+      setPageSeo({
+        title:
+          language === "ar"
+            ? "القائد ستور | إلكترونيات وساعات وإكسسوارات وأزياء"
+            : "Al Qaed Store | Electronics, Watches, Accessories & Apparel",
+        description:
+          language === "ar"
+            ? "تصفح تشكيلة القائد ستور من الإلكترونيات والساعات والإكسسوارات والأزياء. أضف منتجاتك للسلة واطلب بسهولة بنظام الدفع عند الاستلام."
+            : "Shop curated electronics, watches, accessories, and apparel with clear EGP pricing and cash on delivery.",
+        path: "/",
+      });
     }
-  }, [slug, activeCategory]);
+  }, [slug, activeCategory, language, t]);
+
+  const visibleProducts = useMemo(
+    () => PRODUCTS.filter((p) => p.status !== "hidden"),
+    []
+  );
+
+  // 4 highest discount products for Today's Deals
+  const dealsProducts = useMemo(
+    () =>
+      [...visibleProducts]
+        .filter((p) => (p.discount || 0) > 0)
+        .sort((a, b) => (b.discount || 0) - (a.discount || 0))
+        .slice(0, 4),
+    [visibleProducts]
+  );
+
+  // Trending products for Best Sellers horizontal scroller
+  const trendingProducts = useMemo(
+    () => visibleProducts.filter((p) => p.isTrending),
+    [visibleProducts]
+  );
+
+  // Category circles with first product image and real count
+  const categoryCards = useMemo(
+    () =>
+      CATEGORIES.map((cat) => {
+        const items = visibleProducts.filter((p) => p.categorySlug === cat.slug);
+        return {
+          ...cat,
+          count: items.length,
+          image: items[0]?.image || "/images/prod-1.webp",
+        };
+      }),
+    [visibleProducts]
+  );
 
   const filteredProducts = useMemo(() => {
     const term = searchQuery.trim().toLowerCase();
-    const list = PRODUCTS.filter((p) => {
-      if (p.status === "hidden") return false;
+    const list = visibleProducts.filter((p) => {
       if (activeCategory && p.categorySlug !== activeCategory.slug) return false;
+      if (!activeCategory && searchCategory !== "all" && p.categorySlug !== searchCategory) {
+        return false;
+      }
       if (p.price > priceRange) return false;
       if (!term) return true;
       return (
         p.nameAr.toLowerCase().includes(term) ||
         p.nameEn.toLowerCase().includes(term) ||
-        p.descriptionAr.toLowerCase().includes(term)
+        p.descriptionAr.toLowerCase().includes(term) ||
+        p.descriptionEn.toLowerCase().includes(term)
       );
     });
 
@@ -158,105 +226,210 @@ const StoreHomePage: React.FC<StoreHomePageProps> = ({
     else if (sortBy === "high-low") sorted.sort((a, b) => b.price - a.price);
     else if (sortBy === "rating") sorted.sort((a, b) => b.rating - a.rating);
     return sorted;
-  }, [activeCategory, searchQuery, priceRange, sortBy]);
+  }, [visibleProducts, activeCategory, searchCategory, searchQuery, priceRange, sortBy]);
 
   if (slug && !activeCategory) {
     return <NotFoundPage />;
   }
 
   return (
-    <div className="space-y-10 pb-10">
+    <div className="store-container py-5 sm:py-7 space-y-[30px] sm:space-y-[44px]">
+      {/* Home-only Sections */}
       {!activeCategory && (
-        <Hero
-          onShopNowClick={() => {
-            document
-              .getElementById("products-grid")
-              ?.scrollIntoView({ behavior: "smooth" });
-          }}
-          onExploreDealsClick={() => {
-            setSortBy("rating");
-            document
-              .getElementById("products-grid")
-              ?.scrollIntoView({ behavior: "smooth" });
-          }}
-        />
+        <>
+          {/* 4. Hero */}
+          <Hero
+            products={visibleProducts}
+            onShopNowClick={() => {
+              document
+                .getElementById("catalog-section")
+                ?.scrollIntoView({ behavior: "smooth" });
+            }}
+            onExploreDealsClick={() => {
+              document
+                .getElementById("deals-section")
+                ?.scrollIntoView({ behavior: "smooth" });
+            }}
+          />
+
+          {/* 5. Today's Deals (4 highest discount products + midnight countdown) */}
+          {dealsProducts.length > 0 && (
+            <section
+              id="deals-section"
+              aria-labelledby="deals-heading"
+              className="space-y-4 scroll-mt-24"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <Flame className="w-5 h-5 text-sale" strokeWidth={1.8} aria-hidden="true" />
+                  <h2 id="deals-heading" className="text-[20px] sm:text-[23px] font-extrabold text-ink">
+                    {t.todayDeals}
+                  </h2>
+                </div>
+                <DealsCountdown />
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-3 min-[1120px]:grid-cols-4 gap-[10px] sm:gap-4">
+                {dealsProducts.map((p) => (
+                  <ProductCard
+                    key={`deal-${p.id}`}
+                    product={p}
+                    onAddToCart={onAddToCart}
+                    onQuickView={onQuickView}
+                    isWishlisted={wishlistIds.has(p.id)}
+                    onToggleWishlist={onToggleWishlist}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* 6. Best Sellers (horizontal scroller: 4.35 cards desktop, 2 mobile, scroll-snap) */}
+          {trendingProducts.length > 0 && (
+            <section
+              id="trending-section"
+              aria-labelledby="trending-heading"
+              className="space-y-4 scroll-mt-24"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <h2 id="trending-heading" className="text-[20px] sm:text-[23px] font-extrabold text-ink">
+                  {t.bestSellers}
+                </h2>
+                <a
+                  href="#catalog-section"
+                  className="text-[13.5px] font-bold text-brand-text hover:underline"
+                >
+                  {t.viewAll}
+                </a>
+              </div>
+
+              <div className="flex gap-[10px] sm:gap-4 overflow-x-auto snap-x snap-mandatory thin-scrollbar pb-2">
+                {trendingProducts.map((p) => (
+                  <div
+                    key={`trend-${p.id}`}
+                    className="snap-start shrink-0 basis-[47%] sm:basis-[31%] min-[1120px]:basis-[22.2%]"
+                  >
+                    <ProductCard
+                      product={p}
+                      onAddToCart={onAddToCart}
+                      onQuickView={onQuickView}
+                      isWishlisted={wishlistIds.has(p.id)}
+                      onToggleWishlist={onToggleWishlist}
+                    />
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {/* 7. Browse by Category (4 circular category cards) */}
+          <section aria-labelledby="categories-heading" className="space-y-4">
+            <h2 id="categories-heading" className="text-[20px] sm:text-[23px] font-extrabold text-ink">
+              {t.browseByCategory}
+            </h2>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              {categoryCards.map((cat) => {
+                const catName = language === "ar" ? cat.labelAr : cat.labelEn;
+                return (
+                  <Link
+                    key={cat.slug}
+                    to={`/category/${cat.slug}`}
+                    className="group bg-surface border border-line rounded-[14px] p-5 card-shadow card-shadow-hover transition-shadow flex flex-col items-center text-center gap-3"
+                  >
+                    <div className="w-[104px] h-[104px] rounded-full overflow-hidden bg-surface-3 border border-line shrink-0">
+                      <SafeImage
+                        src={cat.image}
+                        alt={catName}
+                        width={208}
+                        height={208}
+                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.06]"
+                      />
+                    </div>
+                    <div className="space-y-0.5">
+                      <h3 className="text-[14.5px] font-bold text-ink group-hover:text-brand-text transition-colors">
+                        {catName}
+                      </h3>
+                      <p className="text-[12.5px] text-muted tabular-nums">
+                        {cat.count} {t.productsCountSuffix}
+                      </p>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        </>
       )}
 
+      {/* Category Page Heading (single h1 per route) */}
       {activeCategory && (
-        <section className="pt-6 space-y-2 text-right">
-          <nav aria-label="مسار التنقل" className="text-sm text-slate-300 flex items-center gap-2">
-            <Link to="/" className="hover:text-[#f59e0b] transition">
-              الرئيسية
+        <div className="space-y-2 text-start">
+          <nav aria-label="breadcrumb" className="text-[13px] text-muted flex items-center gap-2">
+            <Link to="/" className="hover:text-brand-text transition-colors">
+              {t.home}
             </Link>
             <span aria-hidden="true">/</span>
-            <span className="text-white font-semibold">{activeCategory.labelAr}</span>
+            <span className="text-ink font-semibold">
+              {language === "ar" ? activeCategory.labelAr : activeCategory.labelEn}
+            </span>
           </nav>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
-            {activeCategory.labelAr}
+          <h1 className="text-[28px] sm:text-[36px] leading-[1.25] font-extrabold text-ink">
+            {language === "ar" ? activeCategory.labelAr : activeCategory.labelEn}
           </h1>
-          <p className="text-sm text-slate-300">{activeCategory.descriptionAr}</p>
-        </section>
+          <p className="text-[15px] text-muted">
+            {language === "ar" ? activeCategory.descriptionAr : activeCategory.descriptionEn}
+          </p>
+        </div>
       )}
 
-      {/* Category Filter Links */}
-      <nav
-        aria-label="تصفية حسب القسم"
-        className="flex flex-wrap items-center gap-2"
+      {/* 8. Full Product Collection Grid */}
+      <section
+        id="catalog-section"
+        aria-labelledby="catalog-heading"
+        className="space-y-4 scroll-mt-24"
       >
-        <Link
-          to="/"
-          className={`px-4 py-2 rounded-xl text-sm font-bold border transition ${
-            !activeCategory
-              ? "bg-[#f59e0b] text-[#070b12] border-[#f59e0b]"
-              : "bg-[#0b1019] text-slate-200 border-slate-700 hover:border-[#f59e0b]/50"
-          }`}
-        >
-          {t.allCategories}
-        </Link>
-        {CATEGORIES.map((cat) => {
-          const isActive = activeCategory?.slug === cat.slug;
-          return (
-            <Link
-              key={cat.slug}
-              to={`/category/${cat.slug}`}
-              className={`px-4 py-2 rounded-xl text-sm font-bold border transition ${
-                isActive
-                  ? "bg-[#f59e0b] text-[#070b12] border-[#f59e0b]"
-                  : "bg-[#0b1019] text-slate-200 border-slate-700 hover:border-[#f59e0b]/50"
-              }`}
-            >
-              {cat.labelAr}
-            </Link>
-          );
-        })}
-      </nav>
-
-      {/* Filter & Sort Bar */}
-      <div className="w-full bg-[#0b1019] p-4 sm:p-5 rounded-2xl border border-slate-800 space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <SlidersHorizontal className="w-4 h-4 text-[#f59e0b]" aria-hidden="true" />
-            <h2 className="text-sm font-bold text-slate-100">خيارات التصفية والترتيب</h2>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h2 id="catalog-heading" className="text-[20px] sm:text-[23px] font-extrabold text-ink">
+              {activeCategory
+                ? language === "ar"
+                  ? activeCategory.labelAr
+                  : activeCategory.labelEn
+                : t.featuredProducts}
+            </h2>
+            <span className="text-[12.5px] font-bold text-muted tabular-nums">
+              ({filteredProducts.length} {t.productsCountSuffix})
+            </span>
+            {searchQuery.trim() && (
+              <button
+                type="button"
+                onClick={onClearSearch}
+                className="min-h-[36px] text-[12.5px] font-bold text-brand-text bg-brand-50 px-3 rounded-full cursor-pointer"
+              >
+                {t.clearSearch}: «{searchQuery.trim()}» ✕
+              </button>
+            )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               onClick={() => setFiltersOpen((v) => !v)}
               aria-expanded={filtersOpen}
               aria-controls="price-filter-panel"
-              className="px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 hover:border-[#f59e0b]/50 text-slate-100 transition flex items-center gap-1.5 text-sm font-semibold cursor-pointer"
+              className="min-h-[44px] px-3.5 rounded-[11px] bg-surface border border-line-strong hover:border-brand text-ink inline-flex items-center gap-1.5 text-[13.5px] font-semibold cursor-pointer transition-colors"
             >
-              <span>تصفية بالسعر</span>
+              <SlidersHorizontal className="w-4 h-4 text-brand-text" strokeWidth={1.7} aria-hidden="true" />
+              <span>{t.priceFilter}</span>
               {filtersOpen ? (
-                <ChevronUp className="w-4 h-4" aria-hidden="true" />
+                <ChevronUp className="w-4 h-4" strokeWidth={1.7} aria-hidden="true" />
               ) : (
-                <ChevronDown className="w-4 h-4" aria-hidden="true" />
+                <ChevronDown className="w-4 h-4" strokeWidth={1.7} aria-hidden="true" />
               )}
             </button>
 
             <div className="flex items-center gap-2">
-              <label htmlFor="sort-select" className="text-sm text-slate-200 font-semibold">
+              <label htmlFor="sort-select" className="text-[13px] text-muted font-semibold whitespace-nowrap">
                 {t.sortBy}:
               </label>
               <select
@@ -267,9 +440,9 @@ const StoreHomePage: React.FC<StoreHomePageProps> = ({
                     e.target.value as "default" | "low-high" | "high-low" | "rating"
                   )
                 }
-                className="bg-slate-950 text-sm text-slate-100 border border-slate-700 rounded-xl px-3 py-2 focus:outline-none focus:border-[#f59e0b]"
+                className="min-h-[44px] bg-surface text-[13.5px] font-semibold text-ink border border-line-strong rounded-[11px] px-3 focus:outline-none focus:border-brand"
               >
-                <option value="default">الافتراضي</option>
+                <option value="default">{t.sortDefault}</option>
                 <option value="low-high">{t.priceLowHigh}</option>
                 <option value="high-low">{t.priceHighLow}</option>
                 <option value="rating">{t.ratingHighLow}</option>
@@ -279,12 +452,15 @@ const StoreHomePage: React.FC<StoreHomePageProps> = ({
         </div>
 
         {filtersOpen && (
-          <div id="price-filter-panel" className="pt-4 border-t border-slate-800 space-y-2.5">
-            <div className="flex justify-between items-center text-sm">
-              <label htmlFor="max-price-range" className="text-slate-200 font-semibold">
+          <div
+            id="price-filter-panel"
+            className="bg-surface border border-line rounded-[14px] p-4 space-y-2.5 card-shadow"
+          >
+            <div className="flex justify-between items-center text-[13.5px]">
+              <label htmlFor="max-price-range" className="text-ink font-bold">
                 {t.priceRange}
               </label>
-              <span className="text-[#f59e0b] font-mono font-bold">
+              <span className="text-brand-text font-extrabold tabular-nums">
                 {formatPrice(priceRange)}
               </span>
             </div>
@@ -296,48 +472,21 @@ const StoreHomePage: React.FC<StoreHomePageProps> = ({
               step={50}
               value={priceRange}
               onChange={(e) => setPriceRange(Number(e.target.value))}
-              className="w-full h-2 rounded-lg bg-slate-800 accent-amber-500 cursor-pointer"
+              className="w-full h-2 rounded-lg accent-[var(--brand)] cursor-pointer"
             />
           </div>
         )}
-      </div>
-
-      {/* Product Grid */}
-      <section
-        id="products-grid"
-        aria-labelledby="catalog-heading"
-        className="space-y-5 scroll-mt-24"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <Sparkles className="w-5 h-5 text-[#f59e0b]" aria-hidden="true" />
-            <h2 id="catalog-heading" className="text-xl sm:text-2xl font-extrabold text-white">
-              {activeCategory ? activeCategory.labelAr : t.featuredProducts}
-            </h2>
-            <span className="text-xs font-mono font-bold text-[#f59e0b] bg-[#f59e0b]/12 px-2.5 py-1 rounded-full border border-[#f59e0b]/30">
-              {filteredProducts.length} منتج
-            </span>
-          </div>
-
-          {searchQuery.trim() && (
-            <button
-              type="button"
-              onClick={onClearSearch}
-              className="text-xs font-bold text-slate-200 bg-slate-900 border border-slate-700 hover:border-[#f59e0b] px-3 py-1.5 rounded-xl cursor-pointer transition"
-            >
-              مسح البحث: «{searchQuery.trim()}» ✕
-            </button>
-          )}
-        </div>
 
         {filteredProducts.length === 0 ? (
-          <div className="p-12 text-center rounded-2xl bg-[#0b1019] border border-dashed border-slate-700 max-w-md mx-auto space-y-3">
-            <Search className="w-10 h-10 text-slate-400 mx-auto" aria-hidden="true" />
-            <h3 className="text-base font-bold text-white">
-              لا توجد منتجات مطابقة
+          <div className="p-10 text-center rounded-[20px] bg-surface border border-line max-w-md mx-auto space-y-3 card-shadow">
+            <div className="w-14 h-14 rounded-full bg-surface-2 border border-line flex items-center justify-center mx-auto">
+              <Search className="w-6 h-6 text-muted" strokeWidth={1.7} aria-hidden="true" />
+            </div>
+            <h3 className="text-[16px] font-bold text-ink">
+              {t.noSearchResultsTitle}
             </h3>
-            <p className="text-sm text-slate-300 leading-relaxed">
-              جرّب تعديل كلمة البحث أو رفع الحد الأقصى للسعر.
+            <p className="text-[13.5px] text-muted leading-relaxed">
+              {t.noSearchResultsSub}
             </p>
             <button
               type="button"
@@ -346,69 +495,25 @@ const StoreHomePage: React.FC<StoreHomePageProps> = ({
                 setPriceRange(MAX_CATALOG_PRICE);
                 setSortBy("default");
               }}
-              className="px-5 py-2.5 bg-[#f59e0b] hover:bg-amber-400 text-sm font-bold rounded-xl text-[#070b12] cursor-pointer transition"
+              className="min-h-[44px] px-5 bg-brand hover:bg-brand-600 text-[13.5px] font-bold rounded-[11px] text-on-brand cursor-pointer transition-colors"
             >
-              إعادة ضبط التصفية
+              {t.resetFilters}
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 min-[1120px]:grid-cols-4 gap-[10px] sm:gap-4">
             {filteredProducts.map((p) => (
               <ProductCard
                 key={p.id}
                 product={p}
                 onAddToCart={onAddToCart}
                 onQuickView={onQuickView}
+                isWishlisted={wishlistIds.has(p.id)}
+                onToggleWishlist={onToggleWishlist}
               />
             ))}
           </div>
         )}
-      </section>
-
-      {/* Honest FAQ */}
-      <section aria-labelledby="faq-heading" className="pt-10 max-w-4xl mx-auto space-y-5">
-        <div className="text-center space-y-1">
-          <p className="text-xs font-bold text-[#f59e0b]">معلومات مهمة</p>
-          <h2 id="faq-heading" className="text-2xl font-extrabold text-white">
-            الأسئلة الشائعة
-          </h2>
-        </div>
-
-        <div className="space-y-3">
-          {FAQS.map((faq, idx) => {
-            const isExpanded = expandedFaq === idx;
-            const panelId = `faq-panel-${idx}`;
-            return (
-              <div
-                key={faq.q}
-                className="rounded-2xl bg-[#0b1019] border border-slate-800 overflow-hidden"
-              >
-                <button
-                  type="button"
-                  onClick={() => setExpandedFaq(isExpanded ? null : idx)}
-                  aria-expanded={isExpanded}
-                  aria-controls={panelId}
-                  className="w-full p-5 text-right font-bold text-sm sm:text-base text-slate-100 hover:text-white flex items-center justify-between gap-4 cursor-pointer"
-                >
-                  <span>{faq.q}</span>
-                  {isExpanded ? (
-                    <ChevronUp className="w-4 h-4 text-[#f59e0b] shrink-0" aria-hidden="true" />
-                  ) : (
-                    <ChevronDown className="w-4 h-4 text-[#f59e0b] shrink-0" aria-hidden="true" />
-                  )}
-                </button>
-                {isExpanded && (
-                  <div
-                    id={panelId}
-                    className="px-5 pb-5 text-sm text-slate-200 leading-relaxed border-t border-slate-800 pt-3"
-                  >
-                    {faq.a}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
       </section>
     </div>
   );
@@ -416,40 +521,76 @@ const StoreHomePage: React.FC<StoreHomePageProps> = ({
 
 function StoreShell() {
   const { t } = useI18n();
-  const [activeTheme, setActiveTheme] = useState<string>(() => {
-    try {
-      const saved = localStorage.getItem(THEME_STORAGE_KEY);
-      return saved && VALID_THEMES.has(saved) ? saved : "gold";
-    } catch {
-      return "gold";
-    }
-  });
+  const [theme, setTheme] = useState<StoreTheme>(loadTheme);
 
   useEffect(() => {
     const root = document.documentElement;
-    root.classList.remove("theme-gold", "theme-emerald", "theme-sapphire", "theme-ruby");
-    root.classList.add(`theme-${activeTheme}`);
+    root.classList.remove(
+      "theme-light",
+      "theme-dark",
+      "theme-gold",
+      "theme-emerald",
+      "theme-sapphire",
+      "theme-ruby"
+    );
+    root.classList.add(theme === "dark" ? "theme-dark" : "theme-light");
     try {
-      localStorage.setItem(THEME_STORAGE_KEY, activeTheme);
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
     } catch {
-      // Ignore storage errors in restricted browsing modes
+      // Ignore storage restrictions
     }
-  }, [activeTheme]);
+  }, [theme]);
+
+  const toggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+  }, []);
 
   const [cartItems, setCartItems] = useState<CartItem[]>(loadGuestCart);
-
   useEffect(() => {
     try {
       localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
     } catch {
-      // Ignore storage errors
+      // Ignore storage restrictions
     }
   }, [cartItems]);
 
+  const [wishlistList, setWishlistList] = useState<string[]>(loadWishlist);
+  useEffect(() => {
+    try {
+      localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(wishlistList));
+    } catch {
+      // Ignore storage restrictions
+    }
+  }, [wishlistList]);
+
+  const wishlistIds = useMemo(() => new Set(wishlistList), [wishlistList]);
+  const wishlistProducts = useMemo(
+    () => PRODUCTS.filter((p) => p.status !== "hidden" && wishlistIds.has(p.id)),
+    [wishlistIds]
+  );
+
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchCategory, setSearchCategory] = useState("all");
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isWishlistOpen, setIsWishlistOpen] = useState(false);
   const [previewProduct, setPreviewProduct] = useState<Product | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
   const quickViewTriggerRef = useRef<HTMLButtonElement | null>(null);
+
+  const showToast = useCallback((msg: string) => {
+    setToastMessage(msg);
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToastMessage(null), 2000);
+  }, []);
+
+  const handleToggleWishlist = useCallback((product: Product) => {
+    setWishlistList((prev) =>
+      prev.includes(product.id)
+        ? prev.filter((id) => id !== product.id)
+        : [...prev, product.id]
+    );
+  }, []);
 
   const handleOpenQuickView = useCallback(
     (product: Product, triggerEl: HTMLButtonElement | null) => {
@@ -501,8 +642,10 @@ function StoreShell() {
           },
         ];
       });
+
+      showToast(t.addedToast);
     },
-    []
+    [showToast, t.addedToast]
   );
 
   const handleUpdateQuantity = useCallback(
@@ -565,8 +708,8 @@ function StoreShell() {
   );
 
   return (
-    <div className="min-h-screen flex flex-col justify-between text-slate-100">
-      <ScrollToTop />
+    <div className="min-h-screen flex flex-col justify-between bg-bg text-ink">
+      <ScrollHandler />
 
       <a href="#main-content" className="skip-link">
         {t.skipToContent}
@@ -574,28 +717,34 @@ function StoreShell() {
 
       <Header
         onCartClick={() => setIsCartOpen(true)}
+        onWishlistClick={() => setIsWishlistOpen(true)}
         cartCount={cartCount}
-        activeTheme={activeTheme}
-        onChangeTheme={setActiveTheme}
+        wishlistCount={wishlistProducts.length}
+        theme={theme}
+        onToggleTheme={toggleTheme}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
+        searchCategory={searchCategory}
+        onSearchCategoryChange={setSearchCategory}
         products={PRODUCTS}
       />
 
-      <main
-        id="main-content"
-        tabIndex={-1}
-        className="max-w-7xl mx-auto px-4 sm:px-6 flex-1 w-full focus:outline-none"
-      >
+      <main id="main-content" tabIndex={-1} className="flex-1 w-full focus:outline-none">
         <Routes>
           <Route
             path="/"
             element={
               <StoreHomePage
                 searchQuery={searchQuery}
-                onClearSearch={() => setSearchQuery("")}
+                searchCategory={searchCategory}
+                onClearSearch={() => {
+                  setSearchQuery("");
+                  setSearchCategory("all");
+                }}
                 onAddToCart={(p) => handleAddToCart(p, 1)}
                 onQuickView={handleOpenQuickView}
+                wishlistIds={wishlistIds}
+                onToggleWishlist={handleToggleWishlist}
               />
             }
           />
@@ -604,9 +753,15 @@ function StoreShell() {
             element={
               <StoreHomePage
                 searchQuery={searchQuery}
-                onClearSearch={() => setSearchQuery("")}
+                searchCategory={searchCategory}
+                onClearSearch={() => {
+                  setSearchQuery("");
+                  setSearchCategory("all");
+                }}
                 onAddToCart={(p) => handleAddToCart(p, 1)}
                 onQuickView={handleOpenQuickView}
+                wishlistIds={wishlistIds}
+                onToggleWishlist={handleToggleWishlist}
               />
             }
           />
@@ -616,6 +771,8 @@ function StoreShell() {
               <ProductPage
                 onAddToCart={handleAddToCart}
                 onQuickView={handleOpenQuickView}
+                wishlistIds={wishlistIds}
+                onToggleWishlist={handleToggleWishlist}
               />
             }
           />
@@ -657,6 +814,18 @@ function StoreShell() {
         onUpdateQuantity={handleUpdateQuantity}
         onRemoveItem={handleRemoveItem}
       />
+
+      <WishlistDrawer
+        isOpen={isWishlistOpen}
+        onClose={() => setIsWishlistOpen(false)}
+        items={wishlistProducts}
+        onRemove={(id) =>
+          setWishlistList((prev) => prev.filter((itemId) => itemId !== id))
+        }
+        onAddToCart={(p) => handleAddToCart(p, 1)}
+      />
+
+      <Toast message={toastMessage} />
     </div>
   );
 }

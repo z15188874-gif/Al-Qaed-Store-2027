@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { Package } from "lucide-react";
 
 interface SafeImageProps {
   src: string;
@@ -20,17 +19,17 @@ export const SafeImage: React.FC<SafeImageProps> = ({
   eager = false,
   fetchPriority,
 }) => {
-  const [hasError, setHasError] = useState(false);
+  const [failed, setFailed] = useState(false);
 
-  if (hasError || !src) {
+  if (failed || !src) {
     return (
       <div
         role="img"
         aria-label={alt}
-        className={`flex flex-col items-center justify-center bg-[#0c101b] text-slate-400 border border-slate-800 ${className}`}
+        className={`flex items-center justify-center bg-surface-3 text-muted font-bold text-xs ${className}`}
+        style={{ aspectRatio: `${width} / ${height}` }}
       >
-        <Package className="w-8 h-8 mb-1 text-slate-400" aria-hidden="true" />
-        <span className="text-xs font-arabic text-slate-300">الصورة غير متاحة</span>
+        <span>{alt.slice(0, 12)}</span>
       </div>
     );
   }
@@ -42,9 +41,10 @@ export const SafeImage: React.FC<SafeImageProps> = ({
       width={width}
       height={height}
       loading={eager ? "eager" : "lazy"}
-      decoding="async"
+      decoding={eager ? "sync" : "async"}
       fetchPriority={fetchPriority}
-      onError={() => setHasError(true)}
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
       className={className}
     />
   );

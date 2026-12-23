@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { CartItem } from "../types/store";
 import { CheckoutForm } from "../components/CheckoutForm";
 import { useI18n } from "../utils/i18n";
-import { ShoppingBag, ArrowLeft } from "lucide-react";
+import { setPageSeo } from "../utils/seo";
+import { ShoppingBag, ArrowLeft, ArrowRight } from "lucide-react";
 
 interface CheckoutPageProps {
   cartItems: CartItem[];
@@ -14,36 +15,39 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
   cartItems,
   onClearCart,
 }) => {
-  const { t } = useI18n();
+  const { t, language, dir } = useI18n();
   const [completed, setCompleted] = React.useState(false);
+  const ArrowIcon = dir === "rtl" ? ArrowLeft : ArrowRight;
 
   useEffect(() => {
-    document.title = "إتمام الطلب | القائد ستور";
-    const meta = document.querySelector('meta[name="description"]');
-    if (meta) {
-      meta.setAttribute(
-        "content",
-        "أدخل بيانات التوصيل لتجهيز طلب الدفع عند الاستلام من القائد ستور."
-      );
-    }
-  }, []);
+    setPageSeo({
+      title: `${t.checkoutTitle} | ${t.appName}`,
+      description:
+        language === "ar"
+          ? "أدخل بيانات التوصيل لتجهيز طلب الدفع عند الاستلام من القائد ستور."
+          : "Enter delivery details to prepare your cash-on-delivery order from Al Qaed Store.",
+      path: "/checkout",
+    });
+  }, [language, t]);
 
   return (
-    <section className="py-8 space-y-8">
-      <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
+    <section className="store-container py-8 space-y-6">
+      <h1 className="text-[28px] sm:text-[34px] font-extrabold text-ink">
         {t.checkoutTitle}
       </h1>
 
       {cartItems.length === 0 && !completed ? (
-        <div className="rounded-3xl border border-slate-800 bg-[#0b1019] p-12 text-center space-y-4 max-w-lg mx-auto">
-          <ShoppingBag className="w-12 h-12 text-slate-400 mx-auto" aria-hidden="true" />
-          <p className="text-sm text-slate-200 leading-relaxed">{t.emptyCart}</p>
+        <div className="rounded-[20px] border border-line bg-surface p-10 sm:p-12 text-center space-y-4 max-w-lg mx-auto card-shadow">
+          <div className="w-16 h-16 rounded-full bg-surface-2 border border-line flex items-center justify-center mx-auto">
+            <ShoppingBag className="w-7 h-7 text-muted" strokeWidth={1.7} aria-hidden="true" />
+          </div>
+          <p className="text-[14.5px] text-muted leading-relaxed">{t.emptyCart}</p>
           <Link
             to="/"
-            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#f59e0b] hover:bg-amber-400 text-[#070b12] text-sm font-bold transition"
+            className="inline-flex items-center gap-2 min-h-[46px] px-6 rounded-[11px] bg-brand hover:bg-brand-600 text-on-brand text-[14px] font-bold transition-colors"
           >
-            <span>تصفح المنتجات</span>
-            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            <span>{t.browseProducts}</span>
+            <ArrowIcon className="w-[18px] h-[18px]" strokeWidth={1.8} aria-hidden="true" />
           </Link>
         </div>
       ) : (
