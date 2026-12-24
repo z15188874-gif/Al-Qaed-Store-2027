@@ -1,68 +1,63 @@
 import React from "react";
-import {
-  Banknote,
-  PhoneCall,
-  UserCheck,
-  Tag,
-  Video,
-  MessageCircle,
-  Phone,
-  Mail,
-  ExternalLink,
-} from "lucide-react";
-import { STORE_CONTACT } from "../config/store";
+import { Video, MessageCircle, Phone, Mail, ExternalLink } from "lucide-react";
+import { storeConfig } from "../config/store";
 import { useI18n } from "../utils/i18n";
 
 export const AboutAndSocial: React.FC = () => {
   const { t } = useI18n();
 
   const reasons = [
-    { icon: Banknote, title: t.whyCodTitle, sub: t.whyCodSub },
-    { icon: PhoneCall, title: t.whyConfirmTitle, sub: t.whyConfirmSub },
-    { icon: UserCheck, title: t.whyNoAccountTitle, sub: t.whyNoAccountSub },
-    { icon: Tag, title: t.whyPricesTitle, sub: t.whyPricesSub },
+    { index: "01", title: t.whyCodTitle, sub: t.whyCodSub },
+    { index: "02", title: t.whyConfirmTitle, sub: t.whyConfirmSub },
+    { index: "03", title: t.whyNoAccountTitle, sub: t.whyNoAccountSub },
+    { index: "04", title: t.whyPricesTitle, sub: t.whyPricesSub },
   ];
 
+  const hasPhone =
+    Boolean(storeConfig.payments.whatsappNumber) &&
+    Boolean(storeConfig.contact.whatsappHref) &&
+    Boolean(storeConfig.contact.telHref);
+
   return (
-    <div className="space-y-[30px] sm:space-y-[44px] mt-[30px] sm:mt-[44px]">
-      {/* 9. Why Shop With Us */}
+    <div className="space-y-12 sm:space-y-16 mt-12 sm:mt-16">
+      {/* Editorial Values Band (whitespace + hairline rules, zero nested cards) */}
       <section aria-labelledby="why-heading" className="store-container">
-        <div className="bg-surface border border-line rounded-[14px] p-5 sm:p-7 card-shadow">
-          <h2 id="why-heading" className="text-[20px] sm:text-[23px] font-extrabold text-ink mb-5">
-            {t.whyTitle}
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {reasons.map(({ icon: Icon, title, sub }) => (
-              <div key={title} className="flex items-start gap-3">
-                <div className="w-11 h-11 rounded-[11px] bg-brand-50 text-brand-text flex items-center justify-center shrink-0">
-                  <Icon className="w-[22px] h-[22px]" strokeWidth={1.7} aria-hidden="true" />
-                </div>
-                <div className="space-y-0.5 min-w-0">
-                  <h3 className="text-[14.5px] font-bold text-ink leading-snug">
-                    {title}
-                  </h3>
-                  <p className="text-[12.5px] text-muted leading-relaxed">
-                    {sub}
-                  </p>
-                </div>
+        <div className="border-t border-b border-line py-10 sm:py-12">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-8">
+            <h2 id="why-heading" className="text-[22px] sm:text-[26px] font-bold tracking-tight text-ink">
+              {t.whyTitle}
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            {reasons.map(({ index, title, sub }) => (
+              <div key={title} className="space-y-2 text-start">
+                <p className="text-[12px] font-semibold text-muted tabular-nums">
+                  {index}
+                </p>
+                <h3 className="text-[15.5px] font-bold text-ink leading-snug">
+                  {title}
+                </h3>
+                <p className="text-[13.5px] text-muted leading-relaxed">
+                  {sub}
+                </p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 10. Follow & Contact Brand Band */}
+      {/* Monochrome Architectural Contact Band */}
       <section
         id="contact-section"
         aria-labelledby="follow-heading"
         className="store-container scroll-mt-24"
       >
-        <div className="bg-brand text-on-brand rounded-[20px] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-1.5 max-w-xl">
-            <h2 id="follow-heading" className="text-[20px] sm:text-[23px] font-extrabold">
+        <div className="bg-brand text-on-brand rounded-[6px] px-6 py-9 sm:px-10 sm:py-11 flex flex-col lg:flex-row lg:items-center justify-between gap-7">
+          <div className="space-y-2 max-w-xl text-start">
+            <h2 id="follow-heading" className="text-[22px] sm:text-[26px] font-bold tracking-tight">
               {t.followTitle}
             </h2>
-            <p className="text-[14px] opacity-90 leading-relaxed">
+            <p className="text-[14.5px] opacity-80 leading-relaxed">
               {t.followSub}
             </p>
           </div>
@@ -72,47 +67,44 @@ export const AboutAndSocial: React.FC = () => {
               href="https://www.tiktok.com/@al_qaed_store"
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[44px] inline-flex items-center gap-2 px-4 rounded-[11px] bg-surface text-ink hover:bg-surface-2 text-[13.5px] font-bold transition-colors"
+              className="min-h-[46px] inline-flex items-center gap-2 px-5 rounded-[4px] bg-on-brand text-brand hover:opacity-90 text-[13.5px] font-semibold transition-opacity"
             >
-              <Video className="w-[18px] h-[18px]" strokeWidth={1.7} aria-hidden="true" />
+              <Video className="w-4 h-4" strokeWidth={1.7} aria-hidden="true" />
               <span>{t.tiktokLabel}</span>
-              <ExternalLink className="w-3.5 h-3.5 opacity-70" strokeWidth={1.7} aria-hidden="true" />
+              <ExternalLink className="w-3.5 h-3.5 opacity-60" strokeWidth={1.7} aria-hidden="true" />
             </a>
 
-            {STORE_CONTACT.hasPhone && STORE_CONTACT.whatsappHref && (
+            {hasPhone && storeConfig.contact.whatsappHref && (
               <a
-                href={STORE_CONTACT.whatsappHref}
+                href={storeConfig.contact.whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="min-h-[44px] inline-flex items-center gap-2 px-4 rounded-[11px] bg-surface text-ink hover:bg-surface-2 text-[13.5px] font-bold transition-colors"
+                className="min-h-[46px] inline-flex items-center gap-2 px-5 rounded-[4px] border border-on-brand/35 hover:bg-on-brand/10 text-[13.5px] font-semibold transition-colors"
               >
-                <MessageCircle className="w-[18px] h-[18px]" strokeWidth={1.7} aria-hidden="true" />
+                <MessageCircle className="w-4 h-4" strokeWidth={1.7} aria-hidden="true" />
                 <span>{t.whatsappLabel}</span>
-                <span dir="ltr" className="tabular-nums opacity-80">
-                  {STORE_CONTACT.phoneDisplay}
-                </span>
               </a>
             )}
 
-            {STORE_CONTACT.hasPhone && STORE_CONTACT.telHref && (
+            {hasPhone && storeConfig.contact.telHref && (
               <a
-                href={STORE_CONTACT.telHref}
-                className="min-h-[44px] inline-flex items-center gap-2 px-4 rounded-[11px] border border-current/40 hover:bg-surface/15 text-[13.5px] font-bold transition-colors"
+                href={storeConfig.contact.telHref}
+                className="min-h-[46px] inline-flex items-center gap-2 px-5 rounded-[4px] border border-on-brand/35 hover:bg-on-brand/10 text-[13.5px] font-semibold transition-colors"
               >
-                <Phone className="w-[18px] h-[18px]" strokeWidth={1.7} aria-hidden="true" />
+                <Phone className="w-4 h-4" strokeWidth={1.7} aria-hidden="true" />
                 <span dir="ltr" className="tabular-nums">
-                  {STORE_CONTACT.phoneDisplay}
+                  {storeConfig.contact.phoneDisplay}
                 </span>
               </a>
             )}
 
-            {STORE_CONTACT.hasEmail && STORE_CONTACT.mailtoHref && (
+            {storeConfig.contact.hasEmail && storeConfig.contact.mailtoHref && (
               <a
-                href={STORE_CONTACT.mailtoHref}
-                className="min-h-[44px] inline-flex items-center gap-2 px-4 rounded-[11px] border border-current/40 hover:bg-surface/15 text-[13.5px] font-bold transition-colors"
+                href={storeConfig.contact.mailtoHref}
+                className="min-h-[46px] inline-flex items-center gap-2 px-5 rounded-[4px] border border-on-brand/35 hover:bg-on-brand/10 text-[13.5px] font-semibold transition-colors"
               >
-                <Mail className="w-[18px] h-[18px]" strokeWidth={1.7} aria-hidden="true" />
-                <span dir="ltr">{STORE_CONTACT.email}</span>
+                <Mail className="w-4 h-4" strokeWidth={1.7} aria-hidden="true" />
+                <span dir="ltr">{storeConfig.contact.email}</span>
               </a>
             )}
           </div>

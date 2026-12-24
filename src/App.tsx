@@ -26,16 +26,15 @@ import { ProductPage } from "./pages/ProductPage";
 import { CartPage } from "./pages/CartPage";
 import { CheckoutPage } from "./pages/CheckoutPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
+import catElectronicsImg from "./assets/images/cat_electronics_editorial_1798025885759.jpg";
+import catAccessoriesImg from "./assets/images/cat_accessories_editorial_1798025886764.jpg";
+import catFashionImg from "./assets/images/cat_fashion_editorial_1798025887799.jpg";
+import catGeneralImg from "./assets/images/cat_general_editorial_1798025886985.jpg";
 import {
   SlidersHorizontal,
   ChevronDown,
   ChevronUp,
   Search,
-  Flame,
-  Smartphone,
-  Watch,
-  Shirt,
-  Package,
   ArrowRight,
   ArrowLeft,
 } from "lucide-react";
@@ -48,11 +47,11 @@ const MAX_CATALOG_PRICE =
 
 type StoreTheme = "light" | "dark";
 
-const CATEGORY_ICONS: Record<CategorySlug, React.ComponentType<{ className?: string; strokeWidth?: number }>> = {
-  electronics: Smartphone,
-  accessories: Watch,
-  fashion: Shirt,
-  general: Package,
+const CATEGORY_EDITORIAL_IMAGES: Record<CategorySlug, string> = {
+  electronics: catElectronicsImg,
+  accessories: catAccessoriesImg,
+  fashion: catFashionImg,
+  general: catGeneralImg,
 };
 
 function loadTheme(): StoreTheme {
@@ -146,6 +145,7 @@ const StoreHomePage: React.FC<StoreHomePageProps> = ({
   const { t, language, dir, formatPrice } = useI18n();
   const activeCategory = slug ? getCategoryBySlug(slug) : undefined;
   const BackIcon = dir === "rtl" ? ArrowRight : ArrowLeft;
+  const ForwardIcon = dir === "rtl" ? ArrowLeft : ArrowRight;
 
   const [sortBy, setSortBy] = useState<"default" | "low-high" | "high-low">("default");
   const [priceRange, setPriceRange] = useState<number>(MAX_CATALOG_PRICE);
@@ -176,8 +176,8 @@ const StoreHomePage: React.FC<StoreHomePageProps> = ({
             : "Al Qaed Store | Electronics, Watches, Accessories & Apparel",
         description:
           language === "ar"
-            ? "تصفح أقسام القائد ستور من الإلكترونيات والساعات والإكسسوارات والأزياء. الدفع عند الاستلام."
-            : "Browse Al Qaed Store categories for electronics, watches, accessories, and apparel with cash on delivery.",
+            ? "تصفح أقسام القائد ستور من الإلكترونيات والساعات والإكسسوارات والأزياء. الدفع عند الاستلام داخل مصر."
+            : "Browse Al Qaed Store departments for electronics, watches, accessories, and apparel with cash on delivery across Egypt.",
         path: "/",
       });
     }
@@ -209,7 +209,7 @@ const StoreHomePage: React.FC<StoreHomePageProps> = ({
         return {
           ...cat,
           count: items.length,
-          image: items[0]?.image || "",
+          image: items[0]?.image || CATEGORY_EDITORIAL_IMAGES[cat.slug],
         };
       }),
     [visibleProducts]
@@ -254,7 +254,7 @@ const StoreHomePage: React.FC<StoreHomePageProps> = ({
     !activeCategory && (visibleProducts.length > 0 || isSearching);
 
   return (
-    <div className="store-container py-5 sm:py-7 space-y-[30px] sm:space-y-[44px]">
+    <div className="store-container py-8 sm:py-12 space-y-12 sm:space-y-16">
       {/* Home-only Sections */}
       {!activeCategory && (
         <>
@@ -280,19 +280,16 @@ const StoreHomePage: React.FC<StoreHomePageProps> = ({
             <section
               id="deals-section"
               aria-labelledby="deals-heading"
-              className="space-y-4 scroll-mt-24"
+              className="space-y-6 scroll-mt-24"
             >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <Flame className="w-5 h-5 text-sale" strokeWidth={1.8} aria-hidden="true" />
-                  <h2 id="deals-heading" className="text-[20px] sm:text-[23px] font-extrabold text-ink">
-                    {t.todayDeals}
-                  </h2>
-                </div>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+                <h2 id="deals-heading" className="text-[22px] sm:text-[26px] font-bold tracking-tight text-ink">
+                  {t.todayDeals}
+                </h2>
                 <DealsCountdown />
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 min-[1120px]:grid-cols-4 gap-[10px] sm:gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 min-[1120px]:grid-cols-4 gap-4 sm:gap-6">
                 {dealsProducts.map((p) => (
                   <ProductCard
                     key={`deal-${p.id}`}
@@ -312,21 +309,21 @@ const StoreHomePage: React.FC<StoreHomePageProps> = ({
             <section
               id="trending-section"
               aria-labelledby="trending-heading"
-              className="space-y-4 scroll-mt-24"
+              className="space-y-6 scroll-mt-24"
             >
-              <div className="flex items-center justify-between gap-3">
-                <h2 id="trending-heading" className="text-[20px] sm:text-[23px] font-extrabold text-ink">
+              <div className="flex items-center justify-between gap-3 border-b border-line pb-4">
+                <h2 id="trending-heading" className="text-[22px] sm:text-[26px] font-bold tracking-tight text-ink">
                   {t.bestSellers}
                 </h2>
                 <a
                   href="#catalog-section"
-                  className="text-[13.5px] font-bold text-brand-text hover:underline"
+                  className="text-[13.5px] font-semibold text-ink hover:opacity-70 transition-opacity"
                 >
                   {t.viewAll}
                 </a>
               </div>
 
-              <div className="flex gap-[10px] sm:gap-4 overflow-x-auto snap-x snap-mandatory thin-scrollbar pb-2">
+              <div className="flex gap-4 sm:gap-6 overflow-x-auto snap-x snap-mandatory thin-scrollbar pb-2">
                 {trendingProducts.map((p) => (
                   <div
                     key={`trend-${p.id}`}
@@ -345,47 +342,59 @@ const StoreHomePage: React.FC<StoreHomePageProps> = ({
             </section>
           )}
 
-          {/* Browse by Category */}
+          {/* Editorial Departments Showcase */}
           <section
             id="categories-section"
             aria-labelledby="categories-heading"
-            className="space-y-4 scroll-mt-24"
+            className="space-y-6 scroll-mt-24"
           >
-            <h2 id="categories-heading" className="text-[20px] sm:text-[23px] font-extrabold text-ink">
-              {t.browseByCategory}
-            </h2>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div className="flex items-end justify-between gap-4 border-b border-line pb-4">
+              <h2 id="categories-heading" className="text-[22px] sm:text-[26px] font-bold tracking-tight text-ink">
+                {t.browseByCategory}
+              </h2>
+              <span className="text-[13px] text-muted tabular-nums">
+                0{categoryCards.length}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
               {categoryCards.map((cat) => {
                 const catName = language === "ar" ? cat.labelAr : cat.labelEn;
-                const Icon = CATEGORY_ICONS[cat.slug];
+                const catDesc = language === "ar" ? cat.descriptionAr : cat.descriptionEn;
                 return (
                   <Link
                     key={cat.slug}
                     to={`/category/${cat.slug}`}
-                    className="group bg-surface border border-line rounded-[14px] p-5 card-shadow card-shadow-hover transition-shadow flex flex-col items-center text-center gap-3"
+                    className="group flex flex-col text-start"
                   >
-                    <div className="w-[88px] h-[88px] rounded-full overflow-hidden bg-brand-50 border border-line shrink-0 flex items-center justify-center text-brand-text">
-                      {cat.image ? (
-                        <SafeImage
-                          src={cat.image}
-                          alt={catName}
-                          width={176}
-                          height={176}
-                          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.06]"
-                        />
-                      ) : (
-                        <Icon className="w-8 h-8" strokeWidth={1.7} aria-hidden="true" />
-                      )}
+                    <div className="w-full aspect-[4/3] overflow-hidden bg-surface-2 rounded-[6px] border border-line">
+                      <SafeImage
+                        src={cat.image}
+                        alt={catName}
+                        width={800}
+                        height={600}
+                        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      />
                     </div>
-                    <div className="space-y-0.5">
-                      <h3 className="text-[14.5px] font-bold text-ink group-hover:text-brand-text transition-colors">
-                        {catName}
-                      </h3>
-                      {cat.count > 0 && (
-                        <p className="text-[12.5px] text-muted tabular-nums">
-                          {cat.count} {t.productsCountSuffix}
+                    <div className="pt-3.5 flex items-start justify-between gap-2">
+                      <div className="space-y-1 min-w-0">
+                        <h3 className="text-[15.5px] font-bold text-ink group-hover:opacity-75 transition-opacity">
+                          {catName}
+                        </h3>
+                        <p className="text-[13px] text-muted leading-snug line-clamp-2">
+                          {catDesc}
                         </p>
-                      )}
+                        {cat.count > 0 && (
+                          <p className="text-[12px] text-muted tabular-nums pt-0.5">
+                            {cat.count} {t.productsCountSuffix}
+                          </p>
+                        )}
+                      </div>
+                      <ForwardIcon
+                        className="w-4 h-4 text-muted group-hover:text-ink shrink-0 mt-1 transition-colors"
+                        strokeWidth={1.7}
+                        aria-hidden="true"
+                      />
                     </div>
                   </Link>
                 );
@@ -397,43 +406,58 @@ const StoreHomePage: React.FC<StoreHomePageProps> = ({
 
       {/* Category Page Heading (category name printed once inside h1) */}
       {activeCategory && (
-        <section className="space-y-6">
-          <div className="space-y-2 text-start">
-            <nav aria-label="breadcrumb" className="text-[13px] text-muted flex items-center gap-2">
-              <Link to="/" className="hover:text-brand-text transition-colors">
-                {t.home}
-              </Link>
-              <span aria-hidden="true">/</span>
-              <span className="text-ink font-semibold">
+        <section className="space-y-8">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center border-b border-line pb-8">
+            <div className="md:col-span-7 space-y-3 text-start">
+              <nav aria-label="breadcrumb" className="text-[13px] text-muted flex items-center gap-2">
+                <Link to="/" className="hover:text-ink transition-colors">
+                  {t.home}
+                </Link>
+                <span aria-hidden="true">/</span>
+                <span className="text-ink font-medium">
+                  {language === "ar" ? activeCategory.labelAr : activeCategory.labelEn}
+                </span>
+              </nav>
+              <h1 className="text-[30px] sm:text-[38px] leading-[1.2] font-bold tracking-tight text-ink">
                 {language === "ar" ? activeCategory.labelAr : activeCategory.labelEn}
-              </span>
-            </nav>
-            <h1 className="text-[28px] sm:text-[36px] leading-[1.25] font-extrabold text-ink">
-              {language === "ar" ? activeCategory.labelAr : activeCategory.labelEn}
-            </h1>
-            <p className="text-[15px] text-muted">
-              {language === "ar" ? activeCategory.descriptionAr : activeCategory.descriptionEn}
-            </p>
+              </h1>
+              <p className="text-[15.5px] text-muted max-w-xl">
+                {language === "ar" ? activeCategory.descriptionAr : activeCategory.descriptionEn}
+              </p>
+            </div>
+            <div className="md:col-span-5">
+              <div className="w-full aspect-[16/10] overflow-hidden rounded-[6px] border border-line bg-surface-2">
+                <SafeImage
+                  src={CATEGORY_EDITORIAL_IMAGES[activeCategory.slug]}
+                  alt={language === "ar" ? activeCategory.labelAr : activeCategory.labelEn}
+                  width={800}
+                  height={500}
+                  eager
+                  fetchPriority="high"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
           </div>
 
           {categoryProducts.length === 0 && !isSearching ? (
-            <div className="p-8 sm:p-10 text-center rounded-[20px] bg-surface border border-line max-w-lg mx-auto space-y-4 card-shadow">
-              <p className="text-[15px] text-muted leading-relaxed">
+            <div className="py-12 px-6 text-center max-w-lg mx-auto space-y-5">
+              <p className="text-[15.5px] text-muted leading-relaxed">
                 {t.emptyCategoryMessage}
               </p>
               <Link
                 to="/"
-                className="inline-flex items-center gap-2 min-h-[44px] px-5 rounded-[11px] bg-brand hover:bg-brand-600 text-on-brand text-[14px] font-bold transition-colors"
+                className="inline-flex items-center gap-2 min-h-[46px] px-6 rounded-[4px] bg-brand hover:bg-brand-600 text-on-brand text-[14px] font-semibold transition-colors"
               >
-                <BackIcon className="w-[18px] h-[18px]" strokeWidth={1.8} aria-hidden="true" />
+                <BackIcon className="w-[18px] h-[18px]" strokeWidth={1.7} aria-hidden="true" />
                 <span>{t.goHome}</span>
               </Link>
             </div>
           ) : (
-            <div id="catalog-section" className="space-y-4 scroll-mt-24">
+            <div id="catalog-section" className="space-y-5 scroll-mt-24">
               {categoryProducts.length > 0 && (
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <span className="text-[13px] font-bold text-muted tabular-nums">
+                  <span className="text-[13px] font-medium text-muted tabular-nums">
                     {filteredProducts.length} {t.productsCountSuffix}
                   </span>
 
@@ -443,19 +467,19 @@ const StoreHomePage: React.FC<StoreHomePageProps> = ({
                       onClick={() => setFiltersOpen((v) => !v)}
                       aria-expanded={filtersOpen}
                       aria-controls="price-filter-panel"
-                      className="min-h-[44px] px-3.5 rounded-[11px] bg-surface border border-line-strong hover:border-brand text-ink inline-flex items-center gap-1.5 text-[13.5px] font-semibold cursor-pointer transition-colors"
+                      className="min-h-[44px] px-3.5 rounded-[4px] bg-surface border border-line-strong hover:border-brand text-ink inline-flex items-center gap-1.5 text-[13.5px] font-medium cursor-pointer transition-colors"
                     >
-                      <SlidersHorizontal className="w-4 h-4 text-brand-text" strokeWidth={1.7} aria-hidden="true" />
+                      <SlidersHorizontal className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
                       <span>{t.priceFilter}</span>
                       {filtersOpen ? (
-                        <ChevronUp className="w-4 h-4" strokeWidth={1.7} aria-hidden="true" />
+                        <ChevronUp className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
                       ) : (
-                        <ChevronDown className="w-4 h-4" strokeWidth={1.7} aria-hidden="true" />
+                        <ChevronDown className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
                       )}
                     </button>
 
                     <div className="flex items-center gap-2">
-                      <label htmlFor="sort-select" className="text-[13px] text-muted font-semibold whitespace-nowrap">
+                      <label htmlFor="sort-select" className="text-[13px] text-muted font-medium whitespace-nowrap">
                         {t.sortBy}:
                       </label>
                       <select
@@ -464,7 +488,7 @@ const StoreHomePage: React.FC<StoreHomePageProps> = ({
                         onChange={(e) =>
                           setSortBy(e.target.value as "default" | "low-high" | "high-low")
                         }
-                        className="min-h-[44px] bg-surface text-[13.5px] font-semibold text-ink border border-line-strong rounded-[11px] px-3 focus:outline-none focus:border-brand"
+                        className="min-h-[44px] bg-surface text-[13.5px] font-medium text-ink border border-line-strong rounded-[4px] px-3 focus:outline-none focus:border-brand"
                       >
                         <option value="default">{t.sortDefault}</option>
                         <option value="low-high">{t.priceLowHigh}</option>
@@ -478,13 +502,13 @@ const StoreHomePage: React.FC<StoreHomePageProps> = ({
               {filtersOpen && MAX_CATALOG_PRICE > 0 && (
                 <div
                   id="price-filter-panel"
-                  className="bg-surface border border-line rounded-[14px] p-4 space-y-2.5 card-shadow"
+                  className="bg-surface-2 border border-line rounded-[6px] p-4 space-y-2.5"
                 >
                   <div className="flex justify-between items-center text-[13.5px]">
-                    <label htmlFor="max-price-range" className="text-ink font-bold">
+                    <label htmlFor="max-price-range" className="text-ink font-semibold">
                       {t.priceRange}
                     </label>
-                    <span className="text-brand-text font-extrabold tabular-nums">
+                    <span className="text-ink font-bold tabular-nums">
                       {formatPrice(priceRange)}
                     </span>
                   </div>
@@ -496,20 +520,20 @@ const StoreHomePage: React.FC<StoreHomePageProps> = ({
                     step={50}
                     value={priceRange}
                     onChange={(e) => setPriceRange(Number(e.target.value))}
-                    className="w-full h-2 rounded-lg accent-[var(--brand)] cursor-pointer"
+                    className="w-full h-1.5 rounded-lg accent-[var(--brand)] cursor-pointer"
                   />
                 </div>
               )}
 
               {filteredProducts.length === 0 ? (
-                <div className="p-10 text-center rounded-[20px] bg-surface border border-line max-w-md mx-auto space-y-3 card-shadow">
-                  <div className="w-14 h-14 rounded-full bg-surface-2 border border-line flex items-center justify-center mx-auto">
-                    <Search className="w-6 h-6 text-muted" strokeWidth={1.7} aria-hidden="true" />
+                <div className="py-12 px-6 text-center max-w-md mx-auto space-y-4">
+                  <div className="w-12 h-12 rounded-full bg-surface-2 border border-line flex items-center justify-center mx-auto">
+                    <Search className="w-5 h-5 text-muted" strokeWidth={1.6} aria-hidden="true" />
                   </div>
-                  <h2 className="text-[16px] font-bold text-ink">
+                  <h2 className="text-[17px] font-bold text-ink">
                     {t.noSearchResultsTitle}
                   </h2>
-                  <p className="text-[13.5px] text-muted leading-relaxed">
+                  <p className="text-[14px] text-muted leading-relaxed">
                     {t.noSearchResultsSub}
                   </p>
                   <button
@@ -519,13 +543,13 @@ const StoreHomePage: React.FC<StoreHomePageProps> = ({
                       setPriceRange(MAX_CATALOG_PRICE);
                       setSortBy("default");
                     }}
-                    className="min-h-[44px] px-5 bg-brand hover:bg-brand-600 text-[13.5px] font-bold rounded-[11px] text-on-brand cursor-pointer transition-colors"
+                    className="min-h-[44px] px-5 bg-brand hover:bg-brand-600 text-[13.5px] font-semibold rounded-[4px] text-on-brand cursor-pointer transition-colors"
                   >
                     {t.clearSearch}
                   </button>
                 </div>
               ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 min-[1120px]:grid-cols-4 gap-[10px] sm:gap-4">
+                <div className="grid grid-cols-2 sm:grid-cols-3 min-[1120px]:grid-cols-4 gap-4 sm:gap-6">
                   {filteredProducts.map((p) => (
                     <ProductCard
                       key={p.id}
@@ -548,23 +572,23 @@ const StoreHomePage: React.FC<StoreHomePageProps> = ({
         <section
           id="catalog-section"
           aria-labelledby="catalog-heading"
-          className="space-y-4 scroll-mt-24"
+          className="space-y-6 scroll-mt-24"
         >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <h2 id="catalog-heading" className="text-[20px] sm:text-[23px] font-extrabold text-ink">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-4">
+            <div className="flex items-center gap-3 flex-wrap">
+              <h2 id="catalog-heading" className="text-[22px] sm:text-[26px] font-bold tracking-tight text-ink">
                 {t.featuredProducts}
               </h2>
               {visibleProducts.length > 0 && (
-                <span className="text-[12.5px] font-bold text-muted tabular-nums">
-                  ({filteredProducts.length} {t.productsCountSuffix})
+                <span className="text-[13px] font-medium text-muted tabular-nums">
+                  {filteredProducts.length} {t.productsCountSuffix}
                 </span>
               )}
               {isSearching && (
                 <button
                   type="button"
                   onClick={onClearSearch}
-                  className="min-h-[36px] text-[12.5px] font-bold text-brand-text bg-brand-50 px-3 rounded-full cursor-pointer"
+                  className="min-h-[36px] text-[12.5px] font-semibold text-ink border border-line-strong px-3 rounded-[4px] hover:bg-surface-2 cursor-pointer"
                 >
                   {t.clearSearch}: «{searchQuery.trim()}» ✕
                 </button>
@@ -578,19 +602,19 @@ const StoreHomePage: React.FC<StoreHomePageProps> = ({
                   onClick={() => setFiltersOpen((v) => !v)}
                   aria-expanded={filtersOpen}
                   aria-controls="home-price-filter-panel"
-                  className="min-h-[44px] px-3.5 rounded-[11px] bg-surface border border-line-strong hover:border-brand text-ink inline-flex items-center gap-1.5 text-[13.5px] font-semibold cursor-pointer transition-colors"
+                  className="min-h-[44px] px-3.5 rounded-[4px] bg-surface border border-line-strong hover:border-brand text-ink inline-flex items-center gap-1.5 text-[13.5px] font-medium cursor-pointer transition-colors"
                 >
-                  <SlidersHorizontal className="w-4 h-4 text-brand-text" strokeWidth={1.7} aria-hidden="true" />
+                  <SlidersHorizontal className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
                   <span>{t.priceFilter}</span>
                   {filtersOpen ? (
-                    <ChevronUp className="w-4 h-4" strokeWidth={1.7} aria-hidden="true" />
+                    <ChevronUp className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
                   ) : (
-                    <ChevronDown className="w-4 h-4" strokeWidth={1.7} aria-hidden="true" />
+                    <ChevronDown className="w-4 h-4" strokeWidth={1.6} aria-hidden="true" />
                   )}
                 </button>
 
                 <div className="flex items-center gap-2">
-                  <label htmlFor="home-sort-select" className="text-[13px] text-muted font-semibold whitespace-nowrap">
+                  <label htmlFor="home-sort-select" className="text-[13px] text-muted font-medium whitespace-nowrap">
                     {t.sortBy}:
                   </label>
                   <select
@@ -599,7 +623,7 @@ const StoreHomePage: React.FC<StoreHomePageProps> = ({
                     onChange={(e) =>
                       setSortBy(e.target.value as "default" | "low-high" | "high-low")
                     }
-                    className="min-h-[44px] bg-surface text-[13.5px] font-semibold text-ink border border-line-strong rounded-[11px] px-3 focus:outline-none focus:border-brand"
+                    className="min-h-[44px] bg-surface text-[13.5px] font-medium text-ink border border-line-strong rounded-[4px] px-3 focus:outline-none focus:border-brand"
                   >
                     <option value="default">{t.sortDefault}</option>
                     <option value="low-high">{t.priceLowHigh}</option>
@@ -613,13 +637,13 @@ const StoreHomePage: React.FC<StoreHomePageProps> = ({
           {filtersOpen && MAX_CATALOG_PRICE > 0 && (
             <div
               id="home-price-filter-panel"
-              className="bg-surface border border-line rounded-[14px] p-4 space-y-2.5 card-shadow"
+              className="bg-surface-2 border border-line rounded-[6px] p-4 space-y-2.5"
             >
               <div className="flex justify-between items-center text-[13.5px]">
-                <label htmlFor="home-max-price-range" className="text-ink font-bold">
+                <label htmlFor="home-max-price-range" className="text-ink font-semibold">
                   {t.priceRange}
                 </label>
-                <span className="text-brand-text font-extrabold tabular-nums">
+                <span className="text-ink font-bold tabular-nums">
                   {formatPrice(priceRange)}
                 </span>
               </div>
@@ -631,20 +655,20 @@ const StoreHomePage: React.FC<StoreHomePageProps> = ({
                 step={50}
                 value={priceRange}
                 onChange={(e) => setPriceRange(Number(e.target.value))}
-                className="w-full h-2 rounded-lg accent-[var(--brand)] cursor-pointer"
+                className="w-full h-1.5 rounded-lg accent-[var(--brand)] cursor-pointer"
               />
             </div>
           )}
 
           {filteredProducts.length === 0 ? (
-            <div className="p-10 text-center rounded-[20px] bg-surface border border-line max-w-md mx-auto space-y-3 card-shadow">
-              <div className="w-14 h-14 rounded-full bg-surface-2 border border-line flex items-center justify-center mx-auto">
-                <Search className="w-6 h-6 text-muted" strokeWidth={1.7} aria-hidden="true" />
+            <div className="py-12 px-6 text-center max-w-md mx-auto space-y-4">
+              <div className="w-12 h-12 rounded-full bg-surface-2 border border-line flex items-center justify-center mx-auto">
+                <Search className="w-5 h-5 text-muted" strokeWidth={1.6} aria-hidden="true" />
               </div>
-              <h3 className="text-[16px] font-bold text-ink">
+              <h3 className="text-[17px] font-bold text-ink">
                 {t.noSearchResultsTitle}
               </h3>
-              <p className="text-[13.5px] text-muted leading-relaxed">
+              <p className="text-[14px] text-muted leading-relaxed">
                 {t.noSearchResultsSub}
               </p>
               <button
@@ -654,13 +678,13 @@ const StoreHomePage: React.FC<StoreHomePageProps> = ({
                   setPriceRange(MAX_CATALOG_PRICE);
                   setSortBy("default");
                 }}
-                className="min-h-[44px] px-5 bg-brand hover:bg-brand-600 text-[13.5px] font-bold rounded-[11px] text-on-brand cursor-pointer transition-colors"
+                className="min-h-[44px] px-5 bg-brand hover:bg-brand-600 text-[13.5px] font-semibold rounded-[4px] text-on-brand cursor-pointer transition-colors"
               >
                 {t.clearSearch}
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 min-[1120px]:grid-cols-4 gap-[10px] sm:gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 min-[1120px]:grid-cols-4 gap-4 sm:gap-6">
               {filteredProducts.map((p) => (
                 <ProductCard
                   key={p.id}

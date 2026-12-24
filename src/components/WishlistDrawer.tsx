@@ -64,7 +64,7 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
             type="button"
             onClick={onClose}
             aria-label={t.close}
-            className="min-w-[44px] min-h-[44px] rounded-[11px] bg-surface-2 border border-line text-ink hover:border-brand flex items-center justify-center cursor-pointer transition-colors"
+            className="min-w-[44px] min-h-[44px] rounded-[4px] bg-surface-2 border border-line text-ink hover:border-brand flex items-center justify-center cursor-pointer transition-colors"
           >
             <X className="w-5 h-5" strokeWidth={1.7} aria-hidden="true" />
           </button>
@@ -86,14 +86,14 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
               return (
                 <div
                   key={product.id}
-                  className="flex gap-3 p-3 rounded-[14px] bg-surface-2 border border-line"
+                  className="flex gap-3 p-3 rounded-[6px] bg-surface-2 border border-line"
                 >
                   <SafeImage
                     src={product.image}
                     alt={title}
                     width={72}
                     height={72}
-                    className="w-[72px] h-[72px] rounded-[10px] object-cover bg-surface-3 border border-line shrink-0"
+                    className="w-[72px] h-[72px] rounded-[4px] object-cover bg-surface-3 border border-line shrink-0"
                   />
                   <div className="flex-1 min-w-0 flex flex-col justify-between gap-2">
                     <Link
@@ -114,7 +114,7 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
                             type="button"
                             onClick={() => onAddToCart(product)}
                             aria-label={`${t.addToCart}: ${title}`}
-                            className="min-w-[44px] min-h-[44px] px-3 rounded-[10px] bg-brand hover:bg-brand-600 text-on-brand text-[12.5px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                            className="min-w-[44px] min-h-[44px] px-3 rounded-[4px] bg-brand hover:bg-brand-600 text-on-brand text-[12.5px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
                           >
                             <ShoppingCart className="w-4 h-4" strokeWidth={1.7} aria-hidden="true" />
                           </button>
@@ -123,7 +123,7 @@ export const WishlistDrawer: React.FC<WishlistDrawerProps> = ({
                           type="button"
                           onClick={() => onRemove(product.id)}
                           aria-label={`${t.removeWishlist}: ${title}`}
-                          className="min-w-[44px] min-h-[44px] rounded-[10px] border border-line bg-surface text-muted hover:text-brand-text hover:border-brand inline-flex items-center justify-center cursor-pointer transition-colors"
+                          className="min-w-[44px] min-h-[44px] rounded-[4px] border border-line bg-surface text-muted hover:text-brand-text hover:border-brand inline-flex items-center justify-center cursor-pointer transition-colors"
                         >
                           <Trash2 className="w-4 h-4" strokeWidth={1.7} aria-hidden="true" />
                         </button>

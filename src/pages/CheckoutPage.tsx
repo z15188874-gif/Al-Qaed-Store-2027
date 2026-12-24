@@ -39,7 +39,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
       </h1>
 
       {cartItems.length === 0 && !completed ? (
-        <div className="rounded-[20px] border border-line bg-surface p-10 sm:p-12 text-center space-y-4 max-w-lg mx-auto card-shadow">
+        <div className="rounded-[6px] border border-line bg-surface p-10 sm:p-12 text-center space-y-4 max-w-lg mx-auto card-shadow">
           <div className="w-16 h-16 rounded-full bg-surface-2 border border-line flex items-center justify-center mx-auto">
             <ShoppingBag className="w-7 h-7 text-muted" strokeWidth={1.7} aria-hidden="true" />
           </div>
@@ -48,7 +48,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({
           </p>
           <Link
             to="/"
-            className="inline-flex items-center gap-2 min-h-[46px] px-6 rounded-[11px] bg-brand hover:bg-brand-600 text-on-brand text-[14px] font-bold transition-colors"
+            className="inline-flex items-center gap-2 min-h-[46px] px-6 rounded-[4px] bg-brand hover:bg-brand-600 text-on-brand text-[14px] font-bold transition-colors"
           >
             <span>{t.browseProducts}</span>
             <ArrowIcon className="w-[18px] h-[18px]" strokeWidth={1.8} aria-hidden="true" />

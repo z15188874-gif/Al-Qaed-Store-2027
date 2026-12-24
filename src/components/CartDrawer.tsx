@@ -76,7 +76,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             type="button"
             onClick={onClose}
             aria-label={t.close}
-            className="min-w-[44px] min-h-[44px] rounded-[11px] bg-surface-2 border border-line text-ink hover:border-brand flex items-center justify-center cursor-pointer transition-colors"
+            className="min-w-[44px] min-h-[44px] rounded-[4px] bg-surface-2 border border-line text-ink hover:border-brand flex items-center justify-center cursor-pointer transition-colors"
           >
             <X className="w-5 h-5" strokeWidth={1.7} aria-hidden="true" />
           </button>
@@ -100,14 +100,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               return (
                 <div
                   key={`${item.product.id}-${item.selectedColor || ""}-${item.selectedSize || ""}`}
-                  className="flex gap-3 p-3 rounded-[14px] bg-surface-2 border border-line"
+                  className="flex gap-3 p-3 rounded-[6px] bg-surface-2 border border-line"
                 >
                   <SafeImage
                     src={item.product.image}
                     alt={title}
                     width={72}
                     height={72}
-                    className="w-[72px] h-[72px] rounded-[10px] object-cover bg-surface-3 border border-line shrink-0"
+                    className="w-[72px] h-[72px] rounded-[4px] object-cover bg-surface-3 border border-line shrink-0"
                   />
 
                   <div className="flex-1 min-w-0 flex flex-col justify-between gap-2">
@@ -134,7 +134,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     </div>
 
                     <div className="flex items-center justify-between gap-2">
-                      <div className="inline-flex items-center bg-surface border border-line-strong rounded-[10px]">
+                      <div className="inline-flex items-center bg-surface border border-line-strong rounded-[4px]">
                         <button
                           type="button"
                           onClick={() =>
@@ -146,7 +146,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                             )
                           }
                           aria-label={`${t.decreaseQty}: ${title}`}
-                          className="min-w-[44px] min-h-[44px] rounded-s-[10px] hover:bg-surface-2 text-ink font-bold cursor-pointer"
+                          className="min-w-[44px] min-h-[44px] rounded-s-[4px] hover:bg-surface-2 text-ink font-bold cursor-pointer"
                         >
                           −
                         </button>
@@ -164,7 +164,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                             )
                           }
                           aria-label={`${t.increaseQty}: ${title}`}
-                          className="min-w-[44px] min-h-[44px] rounded-e-[10px] hover:bg-surface-2 text-ink font-bold cursor-pointer"
+                          className="min-w-[44px] min-h-[44px] rounded-e-[4px] hover:bg-surface-2 text-ink font-bold cursor-pointer"
                         >
                           +
                         </button>
@@ -184,7 +184,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                             )
                           }
                           aria-label={`${t.removeItem}: ${title}`}
-                          className="min-w-[44px] min-h-[44px] rounded-[10px] text-muted hover:text-brand-text hover:bg-brand-50 flex items-center justify-center transition-colors cursor-pointer"
+                          className="min-w-[44px] min-h-[44px] rounded-[4px] text-muted hover:text-brand-text hover:bg-brand-50 flex items-center justify-center transition-colors cursor-pointer"
                         >
                           <Trash2 className="w-[18px] h-[18px]" strokeWidth={1.7} aria-hidden="true" />
                         </button>
@@ -223,7 +223,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               <Link
                 to="/checkout"
                 onClick={onClose}
-                className="w-full min-h-[46px] rounded-[11px] bg-brand hover:bg-brand-600 text-on-brand text-[14.5px] font-bold transition-colors flex items-center justify-center gap-2"
+                className="w-full min-h-[46px] rounded-[4px] bg-brand hover:bg-brand-600 text-on-brand text-[14.5px] font-bold transition-colors flex items-center justify-center gap-2"
               >
                 <span>{t.checkoutBtn}</span>
                 <ArrowIcon className="w-[18px] h-[18px]" strokeWidth={1.8} aria-hidden="true" />
@@ -231,7 +231,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               <Link
                 to="/cart"
                 onClick={onClose}
-                className="w-full min-h-[44px] rounded-[11px] bg-surface-2 border border-line-strong hover:border-brand text-ink text-[14px] font-bold flex items-center justify-center transition-colors"
+                className="w-full min-h-[44px] rounded-[4px] bg-surface-2 border border-line-strong hover:border-brand text-ink text-[14px] font-bold flex items-center justify-center transition-colors"
               >
                 {t.viewCartPage}
               </Link>

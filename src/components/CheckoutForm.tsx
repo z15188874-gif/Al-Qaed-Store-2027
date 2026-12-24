@@ -193,7 +193,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
       : null;
 
     return (
-      <div className="rounded-[20px] border border-brand/30 bg-surface p-6 sm:p-8 max-w-2xl mx-auto space-y-6 text-start card-shadow">
+      <div className="rounded-[6px] border border-brand/30 bg-surface p-6 sm:p-8 max-w-2xl mx-auto space-y-6 text-start card-shadow">
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-full bg-brand text-on-brand flex items-center justify-center shrink-0">
             <CheckCircle className="w-6 h-6" strokeWidth={2} aria-hidden="true" />
@@ -225,20 +225,20 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
 
         {/* Deposit Transfer Box on Confirmation */}
         {completedOrder.depositRequired && (
-          <div className="rounded-[14px] border border-brand/40 bg-brand-50 p-4 sm:p-5 space-y-3">
+          <div className="rounded-[6px] border border-brand/40 bg-brand-50 p-4 sm:p-5 space-y-3">
             <div className="flex items-center gap-2 text-brand-text font-extrabold text-[15px]">
               <Wallet className="w-5 h-5 shrink-0" strokeWidth={1.8} aria-hidden="true" />
               <span>{t.depositBlockTitle}</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[14px]">
-              <div className="rounded-[11px] bg-surface border border-line p-3">
+              <div className="rounded-[4px] bg-surface border border-line p-3">
                 <p className="text-[12.5px] text-muted">{t.depositAmountLabel}</p>
                 <p className="text-[18px] font-extrabold text-brand-text tabular-nums">
                   {formatPrice(completedOrder.depositAmount)}
                 </p>
               </div>
-              <div className="rounded-[11px] bg-surface border border-line p-3">
+              <div className="rounded-[4px] bg-surface border border-line p-3">
                 <p className="text-[12.5px] text-muted">{t.remainingCodLabel}</p>
                 <p className="text-[18px] font-extrabold text-ink tabular-nums">
                   {formatPrice(completedOrder.remainingAmount)}
@@ -246,7 +246,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[11px] bg-surface border border-line p-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[4px] bg-surface border border-line p-3">
               <div className="min-w-0">
                 <p className="text-[12.5px] text-muted">
                   {completedOrder.walletLabel || t.walletNumberLabel}
@@ -261,7 +261,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
               <button
                 type="button"
                 onClick={() => handleCopyWallet(completedOrder.walletNumber)}
-                className="min-h-[44px] px-4 rounded-[10px] bg-brand-50 hover:bg-brand text-brand-text hover:text-on-brand border border-brand/40 text-[13px] font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="min-h-[44px] px-4 rounded-[4px] bg-brand-50 hover:bg-brand text-brand-text hover:text-on-brand border border-brand/40 text-[13px] font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 {walletCopied ? (
                   <Check className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
@@ -274,7 +274,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
           </div>
         )}
 
-        <pre className="p-4 rounded-[14px] bg-surface-2 border border-line text-ink text-[13.5px] whitespace-pre-wrap leading-relaxed font-sans overflow-x-auto">
+        <pre className="p-4 rounded-[6px] bg-surface-2 border border-line text-ink text-[13.5px] whitespace-pre-wrap leading-relaxed font-sans overflow-x-auto">
           {completedOrder.summaryText}
         </pre>
 
@@ -284,7 +284,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
               href={receiptWhatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 min-w-[220px] min-h-[46px] px-5 rounded-[11px] bg-brand hover:bg-brand-600 text-on-brand text-[14px] font-bold flex items-center justify-center gap-2 transition-colors"
+              className="flex-1 min-w-[220px] min-h-[46px] px-5 rounded-[4px] bg-brand hover:bg-brand-600 text-on-brand text-[14px] font-bold flex items-center justify-center gap-2 transition-colors"
             >
               <MessageCircle className="w-[18px] h-[18px]" strokeWidth={1.8} aria-hidden="true" />
               <span>{t.sendReceiptWhatsAppBtn}</span>
@@ -295,7 +295,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
                 href={orderWhatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex-1 min-w-[200px] min-h-[46px] px-5 rounded-[11px] bg-brand hover:bg-brand-600 text-on-brand text-[14px] font-bold flex items-center justify-center gap-2 transition-colors"
+                className="flex-1 min-w-[200px] min-h-[46px] px-5 rounded-[4px] bg-brand hover:bg-brand-600 text-on-brand text-[14px] font-bold flex items-center justify-center gap-2 transition-colors"
               >
                 <MessageCircle className="w-[18px] h-[18px]" strokeWidth={1.8} aria-hidden="true" />
                 <span>{t.sendWhatsAppBtn}</span>
@@ -306,7 +306,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
           <button
             type="button"
             onClick={handleCopySummary}
-            className={`flex-1 min-w-[180px] min-h-[46px] px-5 rounded-[11px] text-[14px] font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
+            className={`flex-1 min-w-[180px] min-h-[46px] px-5 rounded-[4px] text-[14px] font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer ${
               orderWhatsappHref || receiptWhatsappHref
                 ? "bg-surface-2 border border-line-strong hover:border-brand text-ink"
                 : "bg-brand hover:bg-brand-600 text-on-brand"
@@ -318,7 +318,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
 
           <Link
             to="/"
-            className="min-h-[46px] px-5 rounded-[11px] bg-surface-2 border border-line-strong hover:border-brand text-ink text-[14px] font-bold inline-flex items-center justify-center transition-colors"
+            className="min-h-[46px] px-5 rounded-[4px] bg-surface-2 border border-line-strong hover:border-brand text-ink text-[14px] font-bold inline-flex items-center justify-center transition-colors"
           >
             {t.goHome}
           </Link>
@@ -334,7 +334,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
       className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
     >
       {/* Customer Details */}
-      <div className="lg:col-span-7 rounded-[14px] border border-line bg-surface p-5 sm:p-7 space-y-5 card-shadow text-start">
+      <div className="lg:col-span-7 rounded-[6px] border border-line bg-surface p-5 sm:p-7 space-y-5 card-shadow text-start">
         <div className="pb-4 border-b border-line">
           <h2 className="text-[18px] font-extrabold text-ink">
             {t.shippingAddress}
@@ -361,7 +361,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
             aria-invalid={!!errors.name}
             aria-describedby={errors.name ? "checkout-name-err" : undefined}
             placeholder={t.fullNamePlaceholder}
-            className="w-full min-h-[46px] bg-surface-2 px-4 border border-line-strong rounded-[11px] text-[14px] text-ink placeholder:text-muted focus:outline-none focus:border-brand focus:bg-surface"
+            className="w-full min-h-[46px] bg-surface-2 px-4 border border-line-strong rounded-[4px] text-[14px] text-ink placeholder:text-muted focus:outline-none focus:border-brand focus:bg-surface"
           />
           {errors.name && (
             <p id="checkout-name-err" role="alert" className="text-[12.5px] text-danger font-semibold">
@@ -389,7 +389,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
             aria-invalid={!!errors.phone}
             aria-describedby={errors.phone ? "checkout-phone-err" : undefined}
             placeholder="01012345678"
-            className="w-full min-h-[46px] bg-surface-2 px-4 border border-line-strong rounded-[11px] text-[14px] tabular-nums text-ink placeholder:text-muted text-start focus:outline-none focus:border-brand focus:bg-surface"
+            className="w-full min-h-[46px] bg-surface-2 px-4 border border-line-strong rounded-[4px] text-[14px] tabular-nums text-ink placeholder:text-muted text-start focus:outline-none focus:border-brand focus:bg-surface"
           />
           {errors.phone && (
             <p id="checkout-phone-err" role="alert" className="text-[12.5px] text-danger font-semibold">
@@ -413,7 +413,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
             }}
             aria-invalid={!!errors.governorate}
             aria-describedby={errors.governorate ? "checkout-gov-err" : undefined}
-            className="w-full min-h-[46px] bg-surface-2 px-4 border border-line-strong rounded-[11px] text-[14px] text-ink focus:outline-none focus:border-brand focus:bg-surface"
+            className="w-full min-h-[46px] bg-surface-2 px-4 border border-line-strong rounded-[4px] text-[14px] text-ink focus:outline-none focus:border-brand focus:bg-surface"
           >
             <option value="">{t.selectGovernorate}</option>
             {GOVERNORATE_IDS.map((id) => (
@@ -447,7 +447,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
             aria-invalid={!!errors.address}
             aria-describedby={errors.address ? "checkout-address-err" : undefined}
             placeholder={t.addressPlaceholder}
-            className="w-full min-h-[46px] bg-surface-2 px-4 border border-line-strong rounded-[11px] text-[14px] text-ink placeholder:text-muted focus:outline-none focus:border-brand focus:bg-surface"
+            className="w-full min-h-[46px] bg-surface-2 px-4 border border-line-strong rounded-[4px] text-[14px] text-ink placeholder:text-muted focus:outline-none focus:border-brand focus:bg-surface"
           />
           {errors.address && (
             <p id="checkout-address-err" role="alert" className="text-[12.5px] text-danger font-semibold">
@@ -467,13 +467,13 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder={t.notesPlaceholder}
-            className="w-full bg-surface-2 px-4 py-3 border border-line-strong rounded-[11px] text-[14px] text-ink placeholder:text-muted focus:outline-none focus:border-brand focus:bg-surface resize-none"
+            className="w-full bg-surface-2 px-4 py-3 border border-line-strong rounded-[4px] text-[14px] text-ink placeholder:text-muted focus:outline-none focus:border-brand focus:bg-surface resize-none"
           />
         </div>
       </div>
 
       {/* Summary & Optional Deposit Block */}
-      <aside className="lg:col-span-5 rounded-[14px] border border-line bg-surface p-5 sm:p-6 space-y-5 card-shadow text-start">
+      <aside className="lg:col-span-5 rounded-[6px] border border-line bg-surface p-5 sm:p-6 space-y-5 card-shadow text-start">
         <h2 className="text-[18px] font-extrabold text-ink pb-3 border-b border-line">
           {t.orderSummary}
         </h2>
@@ -495,7 +495,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
                   alt={title}
                   width={56}
                   height={56}
-                  className="w-14 h-14 rounded-[10px] object-cover bg-surface-3 border border-line shrink-0"
+                  className="w-14 h-14 rounded-[4px] object-cover bg-surface-3 border border-line shrink-0"
                 />
                 <div className="min-w-0 flex-1">
                   <p className="text-[13.5px] font-bold text-ink truncate">
@@ -536,14 +536,14 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
 
         {/* Manual Deposit Block (only when enabled & wallet configured) */}
         {depositEnabled && (
-          <div className="rounded-[14px] border border-brand/40 bg-brand-50 p-4 space-y-3">
+          <div className="rounded-[6px] border border-brand/40 bg-brand-50 p-4 space-y-3">
             <div className="flex items-center gap-2 text-brand-text font-extrabold text-[14.5px]">
               <Wallet className="w-[18px] h-[18px] shrink-0" strokeWidth={1.8} aria-hidden="true" />
               <span>{t.depositBlockTitle}</span>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
-              <div className="rounded-[10px] bg-surface border border-line p-2.5">
+              <div className="rounded-[4px] bg-surface border border-line p-2.5">
                 <p className="text-[12px] text-muted">
                   {t.depositAmountLabel} ({depositPercent}%)
                 </p>
@@ -551,7 +551,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
                   {formatPrice(depositAmount)}
                 </p>
               </div>
-              <div className="rounded-[10px] bg-surface border border-line p-2.5">
+              <div className="rounded-[4px] bg-surface border border-line p-2.5">
                 <p className="text-[12px] text-muted">{t.remainingCodLabel}</p>
                 <p className="text-[16px] font-extrabold text-ink tabular-nums">
                   {formatPrice(remainingAmount)}
@@ -561,7 +561,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
 
             <p className="text-[12px] text-muted">{t.depositPercentNote}</p>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[10px] bg-surface border border-line p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[4px] bg-surface border border-line p-3">
               <div className="min-w-0">
                 <p className="text-[12px] text-muted">
                   {walletLabel || t.walletNumberLabel}
@@ -576,7 +576,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
               <button
                 type="button"
                 onClick={() => handleCopyWallet(walletNumber)}
-                className="min-h-[44px] px-3.5 rounded-[10px] bg-brand-50 hover:bg-brand text-brand-text hover:text-on-brand border border-brand/40 text-[12.5px] font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="min-h-[44px] px-3.5 rounded-[4px] bg-brand-50 hover:bg-brand text-brand-text hover:text-on-brand border border-brand/40 text-[12.5px] font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 {walletCopied ? (
                   <Check className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
@@ -595,7 +595,7 @@ export const CheckoutForm: React.FC<CheckoutFormProps> = ({
 
         <button
           type="submit"
-          className="w-full min-h-[48px] rounded-[11px] bg-brand hover:bg-brand-600 text-on-brand text-[14.5px] font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer"
+          className="w-full min-h-[48px] rounded-[4px] bg-brand hover:bg-brand-600 text-on-brand text-[14.5px] font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer"
         >
           <ShieldCheck className="w-[18px] h-[18px]" strokeWidth={1.8} aria-hidden="true" />
           <span>

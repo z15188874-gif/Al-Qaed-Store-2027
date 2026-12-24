@@ -109,8 +109,8 @@ export const ProductPage: React.FC<ProductPageProps> = ({
       </nav>
 
       {/* Main Product Grid */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start bg-surface border border-line rounded-[20px] p-5 sm:p-8 card-shadow">
-        <div className="lg:col-span-6 rounded-[14px] overflow-hidden border border-line bg-surface-3">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start bg-surface border border-line rounded-[6px] p-5 sm:p-8 card-shadow">
+        <div className="lg:col-span-6 rounded-[6px] overflow-hidden border border-line bg-surface-3">
           <SafeImage
             src={product.image}
             alt={title}
@@ -165,7 +165,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({
                     type="button"
                     onClick={() => setSelectedColor(color)}
                     aria-pressed={selectedColor === color}
-                    className={`min-h-[44px] px-4 rounded-[11px] border text-[13.5px] font-bold transition-colors cursor-pointer ${
+                    className={`min-h-[44px] px-4 rounded-[4px] border text-[13.5px] font-bold transition-colors cursor-pointer ${
                       selectedColor === color
                         ? "bg-brand text-on-brand border-brand"
                         : "bg-surface-2 border-line-strong text-ink hover:border-brand"
@@ -190,7 +190,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({
                     type="button"
                     onClick={() => setSelectedSize(size)}
                     aria-pressed={selectedSize === size}
-                    className={`min-w-[46px] min-h-[44px] px-3 rounded-[11px] border text-[13.5px] font-bold tabular-nums transition-colors cursor-pointer ${
+                    className={`min-w-[46px] min-h-[44px] px-3 rounded-[4px] border text-[13.5px] font-bold tabular-nums transition-colors cursor-pointer ${
                       selectedSize === size
                         ? "bg-brand text-on-brand border-brand"
                         : "bg-surface-2 border-line-strong text-ink hover:border-brand"
@@ -205,12 +205,12 @@ export const ProductPage: React.FC<ProductPageProps> = ({
 
           {product.stock > 0 ? (
             <div className="flex flex-wrap items-center gap-3 pt-2">
-              <div className="inline-flex items-center bg-surface-2 border border-line-strong rounded-[11px]">
+              <div className="inline-flex items-center bg-surface-2 border border-line-strong rounded-[4px]">
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                   aria-label={t.decreaseQty}
-                  className="min-w-[44px] min-h-[46px] rounded-s-[11px] hover:bg-surface text-ink font-bold cursor-pointer"
+                  className="min-w-[44px] min-h-[46px] rounded-s-[4px] hover:bg-surface text-ink font-bold cursor-pointer"
                 >
                   −
                 </button>
@@ -221,7 +221,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({
                   type="button"
                   onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}
                   aria-label={t.increaseQty}
-                  className="min-w-[44px] min-h-[46px] rounded-e-[11px] hover:bg-surface text-ink font-bold cursor-pointer"
+                  className="min-w-[44px] min-h-[46px] rounded-e-[4px] hover:bg-surface text-ink font-bold cursor-pointer"
                 >
                   +
                 </button>
@@ -230,7 +230,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({
               <button
                 type="button"
                 onClick={handleAdd}
-                className={`flex-1 min-w-[200px] min-h-[46px] px-6 rounded-[11px] text-[14.5px] font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer ${
+                className={`flex-1 min-w-[200px] min-h-[46px] px-6 rounded-[4px] text-[14.5px] font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer ${
                   added
                     ? "bg-brand-50 text-brand-text border border-brand"
                     : "bg-brand hover:bg-brand-600 text-on-brand"
@@ -254,7 +254,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({
                 onClick={() => onToggleWishlist(product)}
                 aria-label={isWishlisted ? t.removeWishlist : t.addWishlist}
                 aria-pressed={isWishlisted}
-                className="min-w-[46px] min-h-[46px] rounded-[11px] border border-line-strong bg-surface-2 hover:border-brand flex items-center justify-center cursor-pointer transition-colors"
+                className="min-w-[46px] min-h-[46px] rounded-[4px] border border-line-strong bg-surface-2 hover:border-brand flex items-center justify-center cursor-pointer transition-colors"
               >
                 <Heart
                   className={`w-5 h-5 ${
@@ -266,7 +266,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({
               </button>
             </div>
           ) : (
-            <div className="min-h-[46px] px-4 rounded-[11px] bg-surface-2 border border-line text-muted text-[14px] font-bold flex items-center justify-center">
+            <div className="min-h-[46px] px-4 rounded-[4px] bg-surface-2 border border-line text-muted text-[14px] font-bold flex items-center justify-center">
               {t.outOfStock}
             </div>
           )}
@@ -278,7 +278,7 @@ export const ProductPage: React.FC<ProductPageProps> = ({
                 {specs.map((spec, idx) => (
                   <li
                     key={idx}
-                    className="flex items-start gap-2.5 text-[14px] text-muted bg-surface-2 px-3.5 py-2.5 rounded-[11px] border border-line"
+                    className="flex items-start gap-2.5 text-[14px] text-muted bg-surface-2 px-3.5 py-2.5 rounded-[4px] border border-line"
                   >
                     <Check
                       className="w-4 h-4 text-brand-text shrink-0 mt-1"

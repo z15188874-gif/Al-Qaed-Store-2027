@@ -27,7 +27,7 @@ export const NotFoundPage: React.FC = () => {
       <p className="text-[15px] text-muted leading-relaxed">{t.notFoundSub}</p>
       <Link
         to="/"
-        className="inline-flex items-center gap-2 min-h-[46px] px-6 rounded-[11px] bg-brand hover:bg-brand-600 text-on-brand text-[14px] font-bold transition-colors"
+        className="inline-flex items-center gap-2 min-h-[46px] px-6 rounded-[4px] bg-brand hover:bg-brand-600 text-on-brand text-[14px] font-bold transition-colors"
       >
         <BackIcon className="w-[18px] h-[18px]" strokeWidth={1.8} aria-hidden="true" />
         <span>{t.goHome}</span>

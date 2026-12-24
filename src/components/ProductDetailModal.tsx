@@ -90,7 +90,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="w-full max-w-3xl max-h-[90dvh] rounded-[20px] border border-line bg-surface text-ink card-shadow flex flex-col overflow-hidden"
+        className="w-full max-w-3xl max-h-[90dvh] rounded-[6px] border border-line bg-surface text-ink card-shadow flex flex-col overflow-hidden"
       >
         {/* Header */}
         <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 border-b border-line bg-surface shrink-0">
@@ -102,7 +102,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             type="button"
             onClick={onClose}
             aria-label={t.close}
-            className="min-w-[44px] min-h-[44px] px-3 inline-flex items-center gap-1.5 rounded-[11px] bg-surface-2 border border-line text-ink hover:border-brand text-[13.5px] font-bold transition-colors cursor-pointer shrink-0"
+            className="min-w-[44px] min-h-[44px] px-3 inline-flex items-center gap-1.5 rounded-[4px] bg-surface-2 border border-line text-ink hover:border-brand text-[13.5px] font-bold transition-colors cursor-pointer shrink-0"
           >
             <X className="w-[18px] h-[18px]" strokeWidth={1.7} aria-hidden="true" />
             <span>{t.close}</span>
@@ -112,7 +112,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
         {/* Body */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-            <div className="w-full rounded-[14px] overflow-hidden border border-line bg-surface-3">
+            <div className="w-full rounded-[6px] overflow-hidden border border-line bg-surface-3">
               <SafeImage
                 src={product.image}
                 alt={title}
@@ -158,7 +158,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                         type="button"
                         onClick={() => setSelectedColor(color)}
                         aria-pressed={selectedColor === color}
-                        className={`min-h-[44px] px-3.5 rounded-[11px] border text-[13px] font-bold transition-colors cursor-pointer ${
+                        className={`min-h-[44px] px-3.5 rounded-[4px] border text-[13px] font-bold transition-colors cursor-pointer ${
                           selectedColor === color
                             ? "bg-brand text-on-brand border-brand"
                             : "bg-surface-2 border-line-strong text-ink hover:border-brand"
@@ -184,7 +184,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                         type="button"
                         onClick={() => setSelectedSize(size)}
                         aria-pressed={selectedSize === size}
-                        className={`min-w-[44px] min-h-[44px] px-3 rounded-[11px] border text-[13px] font-bold tabular-nums transition-colors cursor-pointer ${
+                        className={`min-w-[44px] min-h-[44px] px-3 rounded-[4px] border text-[13px] font-bold tabular-nums transition-colors cursor-pointer ${
                           selectedSize === size
                             ? "bg-brand text-on-brand border-brand"
                             : "bg-surface-2 border-line-strong text-ink hover:border-brand"
@@ -201,12 +201,12 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
               {product.stock > 0 && (
                 <div className="space-y-2">
                   <p className="text-[13px] font-bold text-ink">{t.quantity}</p>
-                  <div className="inline-flex items-center gap-2 bg-surface-2 border border-line-strong rounded-[11px] p-1">
+                  <div className="inline-flex items-center gap-2 bg-surface-2 border border-line-strong rounded-[4px] p-1">
                     <button
                       type="button"
                       onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                       aria-label={t.decreaseQty}
-                      className="min-w-[44px] min-h-[44px] rounded-[9px] hover:bg-surface text-ink font-bold cursor-pointer"
+                      className="min-w-[44px] min-h-[44px] rounded-[4px] hover:bg-surface text-ink font-bold cursor-pointer"
                     >
                       −
                     </button>
@@ -217,7 +217,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                       type="button"
                       onClick={() => setQuantity((q) => Math.min(product.stock, q + 1))}
                       aria-label={t.increaseQty}
-                      className="min-w-[44px] min-h-[44px] rounded-[9px] hover:bg-surface text-ink font-bold cursor-pointer"
+                      className="min-w-[44px] min-h-[44px] rounded-[4px] hover:bg-surface text-ink font-bold cursor-pointer"
                     >
                       +
                     </button>
@@ -260,13 +260,13 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   onAddToCart(product, quantity, selectedColor, selectedSize);
                   onClose();
                 }}
-                className="flex-1 min-h-[44px] px-4 rounded-[11px] bg-brand hover:bg-brand-600 text-on-brand text-[14px] font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                className="flex-1 min-h-[44px] px-4 rounded-[4px] bg-brand hover:bg-brand-600 text-on-brand text-[14px] font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
                 <ShoppingCart className="w-[18px] h-[18px]" strokeWidth={1.7} aria-hidden="true" />
                 <span>{t.addToCart}</span>
               </button>
             ) : (
-              <span className="flex-1 min-h-[44px] px-4 rounded-[11px] bg-danger-bg text-danger text-[14px] font-bold flex items-center justify-center">
+              <span className="flex-1 min-h-[44px] px-4 rounded-[4px] bg-danger-bg text-danger text-[14px] font-bold flex items-center justify-center">
                 {t.outOfStock}
               </span>
             )}
@@ -274,7 +274,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             <Link
               to={`/product/${product.slug}`}
               onClick={onClose}
-              className="min-h-[44px] px-3.5 rounded-[11px] bg-surface-2 border border-line-strong text-ink hover:border-brand text-[13.5px] font-bold transition-colors inline-flex items-center gap-1.5 shrink-0"
+              className="min-h-[44px] px-3.5 rounded-[4px] bg-surface-2 border border-line-strong text-ink hover:border-brand text-[13.5px] font-bold transition-colors inline-flex items-center gap-1.5 shrink-0"
             >
               <ExternalLink className="w-4 h-4" strokeWidth={1.7} aria-hidden="true" />
               <span>{t.fullPage}</span>

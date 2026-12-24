@@ -48,14 +48,14 @@ export const CartPage: React.FC<CartPageProps> = ({
       </h1>
 
       {cartItems.length === 0 ? (
-        <div className="rounded-[20px] border border-line bg-surface p-10 sm:p-12 text-center space-y-4 max-w-lg mx-auto card-shadow">
+        <div className="rounded-[6px] border border-line bg-surface p-10 sm:p-12 text-center space-y-4 max-w-lg mx-auto card-shadow">
           <div className="w-16 h-16 rounded-full bg-surface-2 border border-line flex items-center justify-center mx-auto">
             <ShoppingBag className="w-7 h-7 text-muted" strokeWidth={1.7} aria-hidden="true" />
           </div>
           <p className="text-[14.5px] text-muted leading-relaxed">{t.emptyCart}</p>
           <Link
             to="/"
-            className="inline-flex items-center gap-2 min-h-[46px] px-6 rounded-[11px] bg-brand hover:bg-brand-600 text-on-brand text-[14px] font-bold transition-colors"
+            className="inline-flex items-center gap-2 min-h-[46px] px-6 rounded-[4px] bg-brand hover:bg-brand-600 text-on-brand text-[14px] font-bold transition-colors"
           >
             <span>{t.browseProducts}</span>
             <ArrowIcon className="w-[18px] h-[18px]" strokeWidth={1.8} aria-hidden="true" />
@@ -70,11 +70,11 @@ export const CartPage: React.FC<CartPageProps> = ({
               return (
                 <li
                   key={`${item.product.id}-${item.selectedColor || ""}-${item.selectedSize || ""}`}
-                  className="flex flex-col sm:flex-row gap-4 p-4 rounded-[14px] bg-surface border border-line card-shadow text-start"
+                  className="flex flex-col sm:flex-row gap-4 p-4 rounded-[6px] bg-surface border border-line card-shadow text-start"
                 >
                   <Link
                     to={`/product/${item.product.slug}`}
-                    className="shrink-0 w-24 h-24 rounded-[11px] overflow-hidden border border-line bg-surface-3"
+                    className="shrink-0 w-24 h-24 rounded-[4px] overflow-hidden border border-line bg-surface-3"
                   >
                     <SafeImage
                       src={item.product.image}
@@ -108,7 +108,7 @@ export const CartPage: React.FC<CartPageProps> = ({
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="inline-flex items-center bg-surface-2 border border-line-strong rounded-[11px]">
+                      <div className="inline-flex items-center bg-surface-2 border border-line-strong rounded-[4px]">
                         <button
                           type="button"
                           onClick={() =>
@@ -120,7 +120,7 @@ export const CartPage: React.FC<CartPageProps> = ({
                             )
                           }
                           aria-label={`${t.decreaseQty}: ${title}`}
-                          className="min-w-[44px] min-h-[44px] rounded-s-[11px] hover:bg-surface text-ink font-bold cursor-pointer"
+                          className="min-w-[44px] min-h-[44px] rounded-s-[4px] hover:bg-surface text-ink font-bold cursor-pointer"
                         >
                           −
                         </button>
@@ -138,7 +138,7 @@ export const CartPage: React.FC<CartPageProps> = ({
                             )
                           }
                           aria-label={`${t.increaseQty}: ${title}`}
-                          className="min-w-[44px] min-h-[44px] rounded-e-[11px] hover:bg-surface text-ink font-bold cursor-pointer"
+                          className="min-w-[44px] min-h-[44px] rounded-e-[4px] hover:bg-surface text-ink font-bold cursor-pointer"
                         >
                           +
                         </button>
@@ -158,7 +158,7 @@ export const CartPage: React.FC<CartPageProps> = ({
                             )
                           }
                           aria-label={`${t.removeItem}: ${title}`}
-                          className="min-w-[44px] min-h-[44px] rounded-[11px] text-muted hover:text-brand-text hover:bg-brand-50 flex items-center justify-center transition-colors cursor-pointer"
+                          className="min-w-[44px] min-h-[44px] rounded-[4px] text-muted hover:text-brand-text hover:bg-brand-50 flex items-center justify-center transition-colors cursor-pointer"
                         >
                           <Trash2 className="w-[18px] h-[18px]" strokeWidth={1.7} aria-hidden="true" />
                         </button>
@@ -170,7 +170,7 @@ export const CartPage: React.FC<CartPageProps> = ({
             })}
           </ul>
 
-          <aside className="lg:col-span-4 rounded-[14px] border border-line bg-surface p-6 space-y-5 card-shadow text-start">
+          <aside className="lg:col-span-4 rounded-[6px] border border-line bg-surface p-6 space-y-5 card-shadow text-start">
             <h2 className="text-[18px] font-extrabold text-ink pb-3 border-b border-line">
               {t.orderSummary}
             </h2>
@@ -194,7 +194,7 @@ export const CartPage: React.FC<CartPageProps> = ({
             </div>
             <Link
               to="/checkout"
-              className="w-full min-h-[46px] rounded-[11px] bg-brand hover:bg-brand-600 text-on-brand text-[14.5px] font-bold flex items-center justify-center gap-2 transition-colors"
+              className="w-full min-h-[46px] rounded-[4px] bg-brand hover:bg-brand-600 text-on-brand text-[14.5px] font-bold flex items-center justify-center gap-2 transition-colors"
             >
               <span>{t.checkoutBtn}</span>
               <ArrowIcon className="w-[18px] h-[18px]" strokeWidth={1.8} aria-hidden="true" />

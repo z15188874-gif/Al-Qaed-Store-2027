@@ -2,9 +2,10 @@
 @custom-variant dark (&:where(.theme-dark, .theme-dark *));
 
 @theme {
-  --font-sans: "Cairo", system-ui, -apple-system, sans-serif;
-  --font-arabic: "Cairo", system-ui, -apple-system, sans-serif;
-  --font-mono: "Cairo", system-ui, -apple-system, sans-serif;
+  --font-sans: "IBM Plex Sans Arabic", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Plus Jakarta Sans", "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+  --font-arabic: "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Sans Arabic", "Plus Jakarta Sans", system-ui, monospace;
 
   --color-brand: var(--brand);
   --color-brand-600: var(--brand-600);
@@ -31,103 +32,125 @@
 :root,
 html.theme-light {
   color-scheme: light;
-  --brand: #0B4DA2;
-  --brand-600: #093F86;
-  --brand-50: #EAF1FB;
-  --brand-text: #0B4DA2;
+
+  /* Architectural Obsidian & Pure Alabaster */
+  --brand: #111315;
+  --brand-600: #2A2E35;
+  --brand-50: #F2F3F5;
+  --brand-text: #111315;
   --on-brand: #FFFFFF;
 
-  --bg: #F4F6F9;
+  --bg: #FFFFFF;
   --surface: #FFFFFF;
-  --surface-2: #F7F8FA;
-  --surface-3: #EEF1F6;
+  --surface-2: #F6F7F8;
+  --surface-3: #ECEEEF;
 
-  --text: #0F172A;
-  --muted: #55607A;
-  --border: #E3E7EE;
-  --border-strong: #CBD3E1;
+  --text: #111315;
+  --muted: #5A606A;
+  --border: #E6E8EC;
+  --border-strong: #C9CED6;
 
-  --sale: #C81E1E;
+  /* Crimson strictly reserved for discount badges */
+  --sale: #B42318;
   --on-sale: #FFFFFF;
 
-  --danger: #B91C1C;
-  --danger-bg: #FEF2F2;
+  --danger: #B42318;
+  --danger-bg: #FEF3F2;
 
-  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.05), 0 1px 3px rgba(16, 24, 40, 0.06);
-  --shadow-hover: 0 8px 24px rgba(16, 24, 40, 0.10);
+  --shadow-card: 0 1px 2px rgba(17, 19, 21, 0.04);
+  --shadow-hover: 0 10px 30px rgba(17, 19, 21, 0.07);
 }
 
 html.theme-dark {
   color-scheme: dark;
-  --brand: #4C8DFF;
-  --brand-600: #3B7AF0;
-  --brand-50: #12233C;
-  --brand-text: #7AAEFF;
-  --on-brand: #07121F;
 
-  --bg: #0B0F14;
-  --surface: #121821;
-  --surface-2: #0F141B;
-  --surface-3: #18202C;
+  /* Matte Architectural Charcoal */
+  --brand: #F4F5F7;
+  --brand-600: #E2E5E9;
+  --brand-50: #1B1E23;
+  --brand-text: #F4F5F7;
+  --on-brand: #0C0D0F;
 
-  --text: #E8EDF4;
-  --muted: #9AA6B8;
-  --border: #1F2836;
-  --border-strong: #2E3A4E;
+  --bg: #0C0D0F;
+  --surface: #121417;
+  --surface-2: #171A1E;
+  --surface-3: #20242A;
 
-  --sale: #FF6B6B;
+  --text: #F4F5F7;
+  --muted: #9BA2AC;
+  --border: #23272E;
+  --border-strong: #343A43;
+
+  --sale: #F97066;
   --on-sale: #1E0707;
 
   --danger: #FCA5A5;
   --danger-bg: #2A1215;
 
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.25);
-  --shadow-hover: 0 10px 26px rgba(0, 0, 0, 0.45);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-hover: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
 
 @layer base {
   html {
     background-color: var(--bg);
     color: var(--text);
-    font-family: "Cairo", system-ui, -apple-system, sans-serif;
+    font-family: "IBM Plex Sans Arabic", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
     scroll-behavior: smooth;
     overflow-x: clip;
+  }
+
+  html[lang="en"] {
+    font-family: "Plus Jakarta Sans", "IBM Plex Sans Arabic", system-ui, -apple-system, sans-serif;
   }
 
   body {
     background-color: var(--bg);
     color: var(--text);
-    font-family: "Cairo", system-ui, -apple-system, sans-serif;
     font-size: 15px;
-    line-height: 1.7;
+    line-height: 1.65;
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
 }
 
 /* Container & section rhythm */
 .store-container {
-  max-width: 1280px;
+  width: 100%;
+  max-width: 1320px;
   margin-inline: auto;
-  padding-inline: 24px;
+  padding-inline: 28px;
 }
 
 @media (max-width: 639px) {
   .store-container {
-    padding-inline: 14px;
+    padding-inline: 16px;
   }
 }
 
-/* Elevation tokens */
+/* Subtle single-level elevation */
 .card-shadow {
   box-shadow: var(--shadow-card);
+}
+
+.card-shadow-hover {
+  transition: box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .card-shadow-hover:hover {
   box-shadow: var(--shadow-hover);
 }
 
-/* Hide scrollbars cleanly for horizontal carousels / category bar */
+/* Hide scrollbars cleanly for horizontal carousels */
 .no-scrollbar {
   scrollbar-width: none;
   -ms-overflow-style: none;
@@ -136,13 +159,13 @@ html.theme-dark {
   display: none;
 }
 
-/* Thin scrollbar for trending scroller */
+/* Thin scrollbar for scrollers */
 .thin-scrollbar {
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
 }
 .thin-scrollbar::-webkit-scrollbar {
-  height: 6px;
+  height: 5px;
 }
 .thin-scrollbar::-webkit-scrollbar-track {
   background: transparent;
@@ -162,10 +185,10 @@ html.theme-dark {
   display: inline-flex;
   align-items: center;
   padding-inline: 18px;
-  border-radius: 11px;
+  border-radius: 4px;
   background-color: var(--brand);
   color: var(--on-brand);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 14px;
   text-decoration: none;
   transition: top 0.15s ease;

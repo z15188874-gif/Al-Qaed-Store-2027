@@ -54,7 +54,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const outOfStock = product.stock === 0 || product.status === "out_of_stock";
 
   return (
-    <article className="group bg-surface border border-line rounded-[14px] card-shadow card-shadow-hover transition-shadow overflow-hidden flex flex-col h-full">
+    <article className="group bg-surface border border-line rounded-[6px] card-shadow card-shadow-hover transition-shadow overflow-hidden flex flex-col h-full">
       {/* Square Media */}
       <div className="relative aspect-square w-full bg-surface-3 overflow-hidden">
         <Link
@@ -73,7 +73,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
         {/* Discount Badge — top-start (red reserved exclusively for discounts) */}
         {discountPercent > 0 && (
-          <span className="absolute top-2.5 start-2.5 px-2 py-1 rounded-[7px] bg-sale text-on-sale text-[11.5px] font-bold leading-none tabular-nums pointer-events-none">
+          <span className="absolute top-2.5 start-2.5 px-2 py-1 rounded-[4px] bg-sale text-on-sale text-[11.5px] font-bold leading-none tabular-nums pointer-events-none">
             {language === "ar"
               ? `${t.discountBadgePrefix} ${discountPercent}%`
               : `-${discountPercent}%`}
@@ -82,12 +82,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
         {/* Best Seller Badge — bottom-start */}
         {product.isTrending && (
-          <span className="absolute bottom-2.5 start-2.5 px-2 py-1 rounded-[7px] bg-brand text-on-brand text-[11.5px] font-bold leading-none pointer-events-none">
+          <span className="absolute bottom-2.5 start-2.5 px-2 py-1 rounded-[4px] bg-brand text-on-brand text-[11.5px] font-bold leading-none pointer-events-none">
             {t.bestSellerBadge}
           </span>
         )}
 
-        {/* Wishlist Heart — top-end (44x44 accessible target with crisp 34px white circle) */}
+        {/* Wishlist Heart — top-end (44x44 accessible target with crisp 34px circle) */}
         <button
           type="button"
           onClick={() => onToggleWishlist(product)}
@@ -99,10 +99,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({
           aria-pressed={isWishlisted}
           className="absolute top-1 end-1 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full cursor-pointer"
         >
-          <span className="w-[34px] h-[34px] rounded-full bg-white text-[#0F172A] border border-[#E3E7EE] flex items-center justify-center card-shadow transition-colors hover:border-[#0B4DA2]">
+          <span className="w-[34px] h-[34px] rounded-full bg-surface text-ink border border-line flex items-center justify-center card-shadow transition-colors hover:border-brand">
             <Heart
               className={`w-[18px] h-[18px] ${
-                isWishlisted ? "fill-[#0B4DA2] text-[#0B4DA2]" : ""
+                isWishlisted ? "fill-brand text-brand-text" : ""
               }`}
               strokeWidth={1.7}
               aria-hidden="true"
@@ -155,14 +155,14 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
           {/* Full-width Always-Visible Add to Cart Button */}
           {outOfStock ? (
-            <div className="w-full min-h-[44px] rounded-[11px] bg-surface-2 border border-line text-muted text-[13.5px] font-bold flex items-center justify-center">
+            <div className="w-full min-h-[44px] rounded-[4px] bg-surface-2 border border-line text-muted text-[13.5px] font-bold flex items-center justify-center">
               {t.outOfStock}
             </div>
           ) : (
             <button
               type="button"
               onClick={handleAdd}
-              className={`w-full min-h-[44px] px-3 rounded-[11px] text-[13.5px] font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer ${
+              className={`w-full min-h-[44px] px-3 rounded-[4px] text-[13.5px] font-bold transition-colors flex items-center justify-center gap-2 cursor-pointer ${
                 isAdded
                   ? "bg-brand-50 text-brand-text border border-brand"
                   : "bg-brand hover:bg-brand-600 text-on-brand"
